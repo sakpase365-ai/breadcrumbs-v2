@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breadcrumbs prototype handoff</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F7F5F2}
+*{font-style:normal !important;box-sizing:border-box}
+a{color:#0D0D0D}a:hover{color:#3A3835}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-align:left;color:#5E5B56;padding:10px 12px 10px 0;border-bottom:2px solid #0D0D0D;vertical-align:bottom}
+td{font-size:14px;line-height:1.5;padding:12px 12px 12px 0;border-bottom:1px solid rgba(13,13,13,0.12);vertical-align:top}
+code{font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:0.92em;background:rgba(13,13,13,0.06);padding:1px 5px;border-radius:4px;word-break:break-word}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 8px;line-height:1.55}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; background: #F7F5F2; color: #0D0D0D; font-family: Inter, system-ui, sans-serif">
+<div style="max-width: 1120px; margin: 0 auto; padding: 72px 32px 96px; display: flex; flex-direction: column; gap: 64px">
+
+<header style="display: flex; flex-direction: column; gap: 20px; border-bottom: 2px solid #0D0D0D; padding-bottom: 32px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5B56">Handoff · Updated December 1, 2026 ·<code>sakpase365-ai/legacy-wisdom-stream</code></div>
+<h1 style="margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1; font-weight: 700; letter-spacing: -0.04em">Breadcrumbs — walkthrough to production</h1>
+<p style="margin: 0; max-width: 760px; font-size: 19px; line-height: 1.5; color: #3A3835">Maps every prototype screen and state to the existing Next.js product. Route and table names below are proposed: the repo was not inspected for this pass, so reconcile each with the current app router and schema before building, and extend what exists rather than duplicating it.</p>
+<div role="note" style="padding: 14px 18px; border-radius: 12px; background: #0D0D0D; color: #F7F5F2; font-size: 15px; line-height: 1.5"><strong>Source of truth:</strong> <code style="background: rgba(247,245,242,0.12); color: #F7F5F2">AGENTS.md</code> in the repo. This note is the visual companion; when they differ, <code style="background: rgba(247,245,242,0.12); color: #F7F5F2">AGENTS.md</code> wins.</div>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 700">01 — Locked constraints</div>
+<ul style="font-size: 15px">
+<li>Extend the existing repo. Supabase owns database, auth and storage.</li>
+<li>Every Claude API call runs in a Supabase Edge Function. Browser holds the anon key only; service role key stays in function secrets.</li>
+<li>RLS on every table; new policies ship in the same migration as the table.</li>
+<li>Givers write only their own content. Receivers read only linked Giver corpora. Giver and Receiver are relationships, not account types: the same person can receive from a parent and give to their children.</li>
+<li>Content flows down the line only: Dad → Son → Grandson → onward. Each generation can ask any ancestor above it; nothing flows back up. The only upward signal is a prompt suggestion, which carries no content.</li>
+<li>The family is a tree that can grow in both directions. A grandparent can join after the rest of the family, by invite from their child. Their entries flow down to every descendant at once: the son can ask Grandpa or Grandma, and the grandson can too. Each person has up to two parents, so a line can hold several ancestors at every generation.</li>
+<li>Every AI response carries source references. No hardcoded identities or user IDs.</li>
+<li>Safety first, the same for every reader (no assumption about age, no wording around a parent). Two levels, detected server-side before retrieval, never answered with a quote. Crisis or self-harm: 988 Suicide &amp; Crisis Lifeline, 911 if in immediate danger, and &quot;Reach out to someone you trust right now.&quot; Urgent but not a crisis (feeling unsafe, being pressured, needing help now): one plain line, &quot;This sounds like something to talk through with someone you trust right now.&quot; Copy reviewed by a qualified professional before launch.</li>
+<li>Just ask: no person selector. A name the family uses (from <code>known_as</code> and relationship) narrows the search to that person; otherwise everyone the viewer can ask is searched, nearest generation first, and the reply says whose words were found.</li>
+<li>Honest partial matches with one third-person line; quotes appear whole after the status line (never streamed); every quote shows who, their age when recorded, and the date.</li>
+<li>Unanswered questions become optional prompts at the top of that person&#39;s Leave screen (&quot;Your son wondered&quot;), ahead of the prompt library (faith, money, work, marriage, loss, parenting, forgiveness, untold stories).</li>
+<li>Not a way to reach people: Breadcrumbs is only for reading and asking about what the family recorded. No calling or messaging of any kind, no Call or Message buttons, no dialer links, and no phone numbers kept beyond sign-in and invite delivery. The only signal to a living Giver is the prompt loop.</li>
+<li>Whole thoughts only, never summaries: every excerpt shown anywhere is a complete thought in the person&#39;s own words, cut at sentence or pause boundaries. Nothing summarises or rewrites what they said.</li>
+<li>&quot;Did you know&quot; on the Agent home: one rotating verbatim passage from anyone the viewer can ask (unseen and newest first, age-filtered, Givers can exclude entries), with play and Open entry; optional weekly notification chosen by the viewer.</li>
+<li>Standard text sizes; the system text-size setting (Dynamic Type) is supported on every screen.</li>
+<li>The agent never speaks as the Giver. Answers lead with the Giver&#39;s verbatim recorded or written words, in their first person, with a play button for audio; the agent&#39;s own text stays third person and minimal.</li>
+<li>Launch languages: English, Spanish and French, for recording, questions, translation and the interface. The data model stays language-agnostic so more can be added without a migration. The original words are always the source. A Receiver who reads another language sees a translation beside the original, labelled as a translation, never in place of it.</li>
+<li>Traditional sign-in, kept simple: open the app with <strong>Face ID or a 6-digit security code the person creates</strong>. On a new phone or reinstall: text code to their number, then their security code (two-step). Forgotten code → reset by email code. Lost number → email code + security code. No passwords, no device approvals, nothing involving other Family members.</li>
+<li>One continuous account per person, from child to adult. Capabilities unlock by life stage: child 10–12 and teen 13–17 ask only; recording breadcrumbs begins at 18. The person and their history never move to a new account.</li>
+<li>Profile data (age, birthplace) may give context to an answer but is never a source: <code>family-agent</code> does not pass profile fields to Claude as answerable material.</li>
+<li>App shell modelled on ChatGPT and Claude mobile: round menu button left, grouped New + More right, and a home screen like ChatGPT&#39;s first screen (updated November 30): one centered headline, the composer card directly under it, a small tray (Ask: Did you know · Family; Leave: Your breadcrumbs · Family) and one suggestion line. No bottom tab bar: people who can both ask and leave get an Ask | Leave toggle in the top bar; Family and history live in the left menu. What people see follows what they can do, never a role label: an eldest Giver opens to Leave, anyone under 18 opens to Ask. <code>AGENTS.md</code> wins.</li>
+<li>Feeding the Family Agent (December 1): onboarding asks one optional question, &quot;What&#39;s one thing your family should always remember about life?&quot; Each answer becomes a value, asked about in four steps one question at a time (Meaning, Story, Source, For them). Leave suggests one question at a time: a family member&#39;s question first, then a milestone, then the next open step. Your values and Import what you&#39;ve already written live on Leave. Scripture is stored apart from the person&#39;s words. Full detail in <code>AGENTS.md</code>.</li>
+<li>Scripture translation (December 1), set by where the person is using the app: <strong>United States → King James Version (KJV)</strong>; <strong>outside the United States → World English Bible (WEB)</strong>; <strong>location unknown → WEB</strong>. Applies to built-in Scripture lookup and every verse the Family Agent pulls in. Every verse is labelled with its translation, e.g. &quot;Psalm 23:1 (KJV)&quot;. Scripture a family member quoted inside their own breadcrumb stays exactly as they saved it.</li>
+<li>Voice is a full-screen orb (Ember radial gradient that breathes with the voice), a timer, the prompt, the live transcript, then + (photo), Pause and a labelled Done that goes to Review. Nothing is discarded from this screen. Recording is saved on the phone in short pieces as it goes and uploads resume, so a closed app or a phone call never loses a story.</li>
+<li>Preserve the Expo / React Native + EAS Build path for iOS.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 700">02 — What stays in the prototype</div>
+<ul style="font-size: 15px">
+<li>The Giver / Receiver role switch and the walkthrough step list. In production there is no switch: what a user sees depends on whose corpus they are in (their own, or a linked parent&#39;s), resolved from auth and <code>family_links</code>.</li>
+<li>The fixture corpus (“When the shop closed”), the 4× recording timer, simulated indexing and playback.</li>
+<li>Keep fixtures in a prototype-only folder (e.g. <code>/prototype</code> or Storybook) that app code never imports; gate any preview route on <code>NODE_ENV !== 'production'</code>.</li>
+</ul>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.025em">03 — Screen and state map</h2>
+<div style="overflow-x: auto">
+<table style="min-width: 980px">
+<thead><tr><th style="width: 40px">#</th><th style="width: 150px">Prototype screen</th><th style="width: 260px">Proposed route / components</th><th style="width: 280px">Data + server</th><th>States to build</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><strong>Invite your family</strong><br>Founder, one screen</td><td><code>app/(onboarding)/invite/page.tsx</code><br>RelationshipChips, NameField, PhoneField, InviteButton, InvitedList, FamilyCode</td><td>Each Invite inserts a <code>family_members</code> row and calls <code>send-invite</code> (text by default; message: &quot;You have been added to join [family name] on Breadcrumbs as [role]. Tap to join: [link]&quot;); family code created automatically on first sign-up</td><td>Pick who they are (Dad, Mom, Grandparent, partner, Son, Daughter, someone else) → first name → mobile number → <strong>Invite</strong>, which sends immediately (no extra step). Son/Daughter can be marked Under 18: no invite, phone set up later from the Family tab. Undo per row. &quot;Skip for now&quot; and Continue go to the app.</td></tr>
+<tr><td>0b</td><td><strong>Accept invite</strong><br>Invitee, Join + 3 steps</td><td><code>app/(onboarding)/join/[token]/page.tsx</code><br>InviteSummary, CodeEmailTerms, SecurityCodeKeypad, Welcome</td><td><code>accept-invite</code> verifies the single-use token; Supabase Auth verifies the text code sent to the invited number; account created and attached to the listed member</td><td>Invite summary: &quot;You have been added to join [family name] as [role].&quot; (role as the inviter set it, e.g. Marcus&#39;s Dad), plus &quot;Invited by&quot; → Join → text code + email + 18+ terms → create security code → re-enter with Face ID switch → welcome with one easy first question. &quot;This isn&#39;t me&quot; alerts the inviter. Profile details (photo, birthplace) move to Settings and the first week.</td></tr>
+<tr><td>1</td><td><strong>Leave a breadcrumb</strong><br>Leave tab</td><td><code>app/(app)/leave/page.tsx</code><br>EmptyState (mark + &quot;Leave a breadcrumb&quot;), PromptRows, PillComposer (+, text, dictate, Ember voice / send), AttachSheet (photo, video)</td><td>Reads up to three optional prompts: Receiver suggestions first (&quot;Your son wondered&quot;), then the prompt library</td><td>Empty, prompt chosen (&quot;Answering: …&quot; above the pill, removable), typing (voice button becomes send), text saved, photo / video picked</td></tr>
+<tr><td>1b</td><td><strong>Voice</strong><br>Full screen</td><td>VoiceScreen: Orb, Timer, LiveTranscript, Pause, Done. Web: MediaRecorder. iOS: expo-audio. Shared with Ask out loud</td><td>Local blob only; nothing uploads until Save</td><td>Recording, paused, max length auto-stop, mic permission denied, Done → Review</td></tr>
+<tr><td>1c</td><td><strong>Review</strong><br>The only screen after recording</td><td>Same route. EntryTitleField (suggested from the transcript), LocalPlayer, TranscriptPreview</td><td>Title edit on local draft; &quot;Responding to …&quot; line when linked to an answer</td><td>Playback, re-record, save → back to Leave with &quot;Saved. Your family can ask about this in a minute.&quot;, upload retry</td></tr>
+<tr><td>2</td><td><strong>A saved breadcrumb</strong><br>From the menu</td><td><code>app/(app)/entries/[id]/page.tsx</code><br>EntryHeader, Player, TagList, Transcript</td><td>Processing (transcribe → tag → index) runs in the background via <code>process-entry</code> and Realtime; no processing screen is shown</td><td>Play, tags, transcript; ⋯ keep out of &quot;Did you know&quot;, fix transcript; failed processing shown as a quiet retry</td></tr>
+<tr><td>3</td><td><strong>Ask home</strong><br>Ask tab</td><td><code>app/(app)/ask/page.tsx</code><br>EmptyState (mark + &quot;What would you like to know?&quot;), DidYouKnow, SuggestionRows (three, one per person first), PillComposer</td><td>Ancestors from <code>family_links</code>; starters only from what each person recorded</td><td>Empty, typing, dictating (13+), Ask out loud (13+, opens the Voice screen), no one to ask yet</td></tr>
+<tr><td>3a</td><td><strong>Who to ask</strong><br>Replaced by just ask</td><td>No picker. The question itself names the person (&quot;Dad, …&quot;); <code>known_as</code> aliases resolve it</td><td>Ancestors resolved by walking <code>family_links</code> upward; labels relative to the viewer</td><td>Named person, no name (nearest generation first), name not found (searches everyone the viewer can ask)</td></tr>
+<tr><td>3b</td><td><strong>Answer thread</strong></td><td><code>app/(app)/ask/[threadId]/page.tsx</code><br>Thread, Turn, AnswerBlock, SourceLine, RelatedQuestions, pinned Composer</td><td>One <code>family-agent</code> call per turn with prior turns as context; rows in <code>agent_threads</code> + <code>agent_queries</code></td><td>Question right-aligned; status line only while searching or when nothing is found; whole quote; <strong>one source line</strong> (&quot;▶ Dad · &#39;When the shop closed&#39; · recorded at 74 · 0:14–0:34&quot;, ≥ 48 pt) that opens the source and plays from the cited moment; related questions</td></tr>
+<tr><td>3c</td><td><strong>Answer turn</strong></td><td>AnswerBlock, SourceLine</td><td>Response <code>status: &quot;answered&quot;</code> with ≥1 citation</td><td>Answered; source line tap; multiple citations listed as further source lines; related questions hidden once asked</td></tr>
+<tr><td>4</td><td><strong>Source</strong></td><td><code>app/(receiver)/sources/[entryId]/page.tsx?t=14</code><br>SourcePlayer, TranscriptView</td><td>Signed URL for the original recording; <code>transcript_segments</code> with start / end seconds</td><td>Paused at cited start, playing, seek by line, cited span highlighted, back to thread, media unavailable</td></tr>
+<tr><td>5</td><td><strong>No source</strong></td><td>Turn variant inside the thread</td><td>Response <code>status: "insufficient_evidence"</code>, empty citations; optional insert into <code>prompt_suggestions</code></td><td>Plain statement; suggest-as-prompt sent; add-your-own offered</td></tr>
+<tr><td>6</td><td><strong>Add your own breadcrumb</strong><br>Adults</td><td>Opens the <strong>Leave</strong> tab with &quot;Responding to Dad&#39;s &#39;When the shop closed&#39;&quot; above the composer; same Recorder → Review → Save</td><td>Insert into <code>entries</code> with <code>giver_id = auth.uid()</code> and <code>responds_to_entry_id</code>; same <code>process-entry</code> pipeline</td><td>Linked, unlinked (remove the link), voice or text; &quot;Your breadcrumb is saved and linked to this answer&quot; in the thread. No separate screen</td></tr>
+<tr><td>7</td><td><strong>Family</strong><br>Family tab</td><td><code>app/(app)/family/page.tsx</code><br>FamilyHeader, GenerationGroup, MemberRow, InviteCard (same component as onboarding), FamilyCode</td><td><code>family_members</code> grouped by generation relative to the viewer; entry counts</td><td>Joined, invited, listed, not connected (child without a phone), minor (no invite card); invite inline: who → name → number → Invite; family code with Copy</td></tr>
+<tr><td>—</td><td><strong>App shell</strong><br>Everyone</td><td>TopBar (MenuButton or BackButton, New + More), TabBar, MenuDrawer (tabs, history for the current tab: conversations on Ask, your breadcrumbs on Leave; your name at the bottom opens Settings), MorePopover (actions for this screen only, hidden when there are none)</td><td>Tabs from life stage + links: <code>can_record</code>, has ancestors, has descendants</td><td>Tab bar only on the three home screens; back button on every deeper screen</td></tr>
+<tr><td>—</td><td><strong>Settings</strong><br>From the menu</td><td><code>app/(app)/settings/page.tsx</code><br>ProfileCard, SignInSection (security code, Face ID, phone, email, sign out, sign out on all devices), ThemeControl (Match phone / Light / Dark), NotificationToggles, BreadcrumbStewardship, AccountRows</td><td><code>profiles</code>, <code>user_devices</code>, steward table; deletion starts a 30-day hold with a keep-for-family choice</td><td>Adult, eldest Giver (no &quot;Did you know&quot; toggle), minor (devices and deletion read-only, enforced server-side); Delete account flow (choose keep or delete breadcrumbs → confirm → scheduled, with cancel); also opened from your own row on the Family tab. Appearance defaults to Match phone</td></tr>
+<tr><td>—</td><td><strong>Three dots</strong><br>Per screen</td><td>MoreMenu with 0–3 actions</td><td>Conversation: suggest last question as prompt, delete. Leave: discard what you started. Review: discard recording. Saved entry: keep out of &quot;Did you know&quot;, fix transcript. Family (adults): invite someone. None on Ask home, Source, Settings</td><td>Hidden when empty; destructive items in a warm red; confirmation message after each action</td></tr>
+<tr><td>—</td><td><strong>Light / dark</strong><br>Everyone</td><td>App-wide theme provider. Never derived from role</td><td>Persist on <code>profiles.theme</code></td><td>Light, dark, system (default). The prototype opens in dark to match the references</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.025em">04 — Data model and RLS (one migration)</h2>
+<p style="margin: 0; max-width: 760px; font-size: 15px; line-height: 1.55; color: #3A3835">Enable RLS and create policies in the same migration as each table. Where a table already exists in the repo, add columns or policies to it instead.</p>
+<div style="overflow-x: auto">
+<table style="min-width: 900px">
+<thead><tr><th style="width: 200px">Table</th><th style="width: 330px">Key columns</th><th>Policy</th></tr></thead>
+<tbody>
+<tr><td><code>profiles</code></td><td>id = <code>auth.uid()</code>, full_name, known_as, pronoun, birth_year, birth_month (minors only, parent-entered, used to time stage changes), birthplace, photo_path, dob (optional, encrypted), dob_visible (default false), life_stage (<code>child</code> | <code>teen</code> | <code>adult</code>), guardian_visibility (<code>full</code> | <code>topics</code> | <code>none</code>), theme. No role column</td><td>Update own row only. Family members select name, known_as, pronoun, birth_year, birthplace and photo through a view; <code>dob</code> is returned only to its owner, or to the Family when <code>dob_visible</code> is true. Children&#39;s rows store birth year only and are managed by a parent.</td></tr>
+<tr><td><code>families</code></td><td>id, name, created_by</td><td>Members select their Family. Created by any user; the creator becomes its first admin.</td></tr>
+<tr><td><code>family_members</code></td><td>family_id, user_id (null until the person joins), display_name, listed_pronoun, listed_birth_year, listed_birthplace (what the admin entered; superseded by the person&#39;s own profile once they join), circle (<code>direct</code> | <code>extended</code>), generation (relative to the Family root), relation (<code>father</code> | <code>mother</code> | <code>parent</code> | <code>guardian</code> | <code>wife</code> | <code>husband</code> | <code>partner</code> | <code>son</code> | <code>daughter</code> | <code>stepchild</code> | extended labels; a guardian is direct line, one generation up, same as a parent; up to three people who raised you), other_parent_member_id (set later from the Family page; defaults to the spouse only after the admin confirms), invited_by, status (<code>listed</code> → <code>invited</code> → <code>joined</code>)</td><td>Members select fellow members. The Family admin lists people by name during setup (status <code>listed</code>, no account yet). Sending an invite creates a <code>family_invites</code> row; accepting it attaches the invitee&#39;s <code>user_id</code> to their listed slot and confirms their relation. Removing a member cuts off their access and their entries&#39; access in that Family.</td></tr>
+<tr><td><code>family_invites</code></td><td>id, member_id, channel (<code>sms</code> | <code>email</code>), contact (encrypted; used only to deliver the invite and code), token_hash, sent_at, delivered_at, expires_at (7 days), accepted_at, otp_attempts, revoked_at</td><td>Admin creates, resends and revokes for their own Family; contact never shown to other members. Accept only through <code>accept-invite</code>: single-use token, one-time code sent only to the invited contact (Supabase Auth phone or email OTP), attempts limited, repeated failures lock the invite and notify the inviter. Raw token never stored. Children are never sent invites; a parent connects their phone from the Family page.</td></tr>
+<tr><td><code>family_links</code></td><td>giver_id → receiver_id (parent → child), relation label, status, invited_by</td><td>Select where the user is either party. Created through an invite either party can start, accepted by the other. A child can have two parent links. A link added above an existing member (a grandparent joining later) extends reads to all of that member&#39;s descendants with no further step. Cycles rejected by a check trigger.</td></tr>
+<tr><td><code>entries</code></td><td>id, giver_id, title, format, storage_path, duration_s, recorded_at, status, responds_to_entry_id (nullable)</td><td>Insert / update / delete where <code>giver_id = auth.uid()</code> and the author&#39;s <code>life_stage = &#39;adult&#39;</code> (no breadcrumbs before 18; the app hides every add entry point for minors). Select where owner, or <code>can_read_corpus(giver_id)</code>: a SECURITY DEFINER function that returns true when the Giver is (a) a direct ancestor, found by walking active <code>family_links</code> upward with a recursive CTE (depth cap), or (b) an active <strong>extended family</strong> member (aunt, uncle, cousin and so on) of a Family the viewer also belongs to, with a higher generation than the viewer. Never true for anyone below the viewer, so nothing reads back up. <code>responds_to_entry_id</code> may only reference an entry the writer can already read.</td></tr>
+<tr><td><code>transcript_segments</code></td><td>entry_id, idx, start_s, end_s, text, language (BCP 47, detected and confirmable by the Giver)</td><td>Select through the parent entry rule. No client write policy; written by <code>process-entry</code>.</td></tr>
+<tr><td><code>segment_translations</code></td><td>segment_id, target_language (<code>en</code> | <code>es</code> | <code>fr</code> at launch), text, method (<code>machine</code> | <code>family</code>), reviewed_by, created_at</td><td>Readable by anyone who can read the segment. Machine translations are created by an Edge Function on demand; a family member fluent in both languages can correct one, recorded as <code>family</code>. Never used as a quote&#39;s source text.</td></tr>
+<tr><td><code>entry_tags</code>, <code>entry_chunks</code></td><td>entry_id, tag · entry_id, segment range, search vector</td><td>Same as segments.</td></tr>
+<tr><td><code>agent_threads</code></td><td>id, receiver_id, giver_id, created_at</td><td>Receiver selects / creates own rows; <code>can_read_corpus(giver_id)</code> must be true, so any ancestor up the line, never a descendant.</td></tr>
+<tr><td><code>agent_queries</code></td><td>id, thread_id, receiver_id, giver_id, question, status, answer</td><td>Receiver selects own rows. Inserts only from <code>family-agent</code>.</td></tr>
+<tr><td><code>agent_citations</code></td><td>query_id, entry_id, segment_ids, start_s, end_s</td><td>Select through the parent query. Inserts only from <code>family-agent</code>.</td></tr>
+<tr><td><code>prompt_suggestions</code></td><td>giver_id, receiver_id, text, status</td><td>Receiver inserts for a linked Giver; Giver selects / updates own.</td></tr>
+<tr><td>Storage <code>recordings</code></td><td>Private bucket; path <code>{giver_id}/{entry_id}.m4a</code></td><td>Insert where first folder = <code>auth.uid()::text</code>. Select for owner, or where <code>can_read_corpus</code> is true for the folder&#39;s Giver. Originals are never overwritten.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.025em">05 — Edge Functions and the agent contract</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; font-weight: 700"><code>process-entry</code></div>
+<ul style="font-size: 15px">
+<li>Called by the client after upload with the user JWT; verifies the caller owns the entry before switching to the service role.</li>
+<li>Transcription needs a speech-to-text provider: the Claude API does not transcribe audio. Store timed segments.</li>
+<li>Tagging runs through Claude. Retrieval index: Postgres full-text search to start, or a separate embeddings provider (Claude has no embeddings endpoint).</li>
+<li>Updates <code>entries.status</code> at each stage for the Realtime indexing view.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; font-weight: 700"><code>family-agent</code></div>
+<ul style="font-size: 15px">
+<li>Confirms the link with the caller&#39;s JWT (RLS does the check), then retrieves top segments from the thread&#39;s Giver only. The asker&#39;s own breadcrumbs, and any other corpus, never enter retrieval for that thread.</li>
+<li>Answers are the Giver&#39;s own words: Claude selects the passages that answer the question and returns them by segment ID, verbatim, in the Giver&#39;s first person. Claude may add at most one short third-person line of context (for example, &quot;His recordings don&#39;t talk about money directly. This is the closest he came:&quot;). Claude never writes sentences in the Giver&#39;s voice, never paraphrases them, and never adds a greeting such as &quot;Son,&quot;.</li>
+<li>Server guard: the quote shown to the Receiver is assembled on the server from <code>transcript_segments</code> text, never from model output, so it cannot drift from what was recorded. Drop any segment ID not in the retrieved set; zero valid segments → insufficient evidence with fixed copy. Audio quotes carry a play range into the original recording.</li>
+<li>Questions can be asked in any language; retrieval matches across languages. The quote is always shown in the original language, with a labelled translation into the Receiver&#39;s language when they differ.</li>
+<li>Logs query + citations to <code>agent_queries</code> / <code>agent_citations</code>.</li>
+</ul>
+</div>
+</div>
+<div style="background: #0D0D0D; color: #F7F5F2; border-radius: 12px; padding: 24px 28px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A29E98">Response shape</div>
+<pre style="margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.6; white-space: pre">{ "status": "answered" | "insufficient_evidence",
+  "context": null,   // or one short third-person line
+  "quote": { "segment_ids": ["…"], "text": "When the shop closed, I felt like…", "start_s": 14, "end_s": 34 },
+  "citations": [ { "n": 1, "entry_id": "…", "title": "When the shop closed",
+                   "recorded_at": "2026-11-24", "start_s": 14, "end_s": 34,
+                   "segment_ids": ["…"] } ] }
+// insufficient_evidence: answer = "{Pronoun} recordings don't cover that question yet.", citations = []</pre>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.025em">09 — Roles, deletion, preservation, security</h2>
+<p style="margin: 0; max-width: 760px; font-size: 15px; line-height: 1.55; color: #3A3835">The corpus is meant to outlive every person in it, the company included. These rules protect it for generations without taking control away from the people who recorded it.</p>
+<div style="overflow-x: auto">
+<table style="min-width: 900px">
+<thead><tr><th style="width: 200px">Role</th><th style="width: 380px">Can</th><th>Cannot</th></tr></thead>
+<tbody>
+<tr><td><strong>Member (adult, 18+)</strong></td><td>Record, edit, archive and delete their own breadcrumbs; ask anyone above them</td><td>Edit or delete anyone else&#39;s breadcrumbs</td></tr>
+<tr><td><strong>Parent or guardian of a minor</strong></td><td>Manage the minor&#39;s profile, visibility level and devices; turn on child access</td><td>Read anything the minor could not; record on the minor&#39;s behalf</td></tr>
+<tr><td><strong>Family admin</strong> (at least two recommended)</td><td>Invite and remove members, confirm relationships, sign out a minor&#39;s phone (household admin of that minor only), name stewards, start a Family export</td><td>Read beyond their own access; edit or delete any breadcrumb, including their own children&#39;s or parents&#39;</td></tr>
+<tr><td><strong>Steward</strong> (named by each member in advance)</td><td>Take over a member&#39;s account settings when that member can no longer manage them; carry out the member&#39;s written wishes (keep, hide from specific people, release to future generations)</td><td>Edit or delete content, except where the member left that instruction</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; font-weight: 700">Deletion</div>
+<ul style="font-size: 15px">
+<li>Only the author can delete a breadcrumb. No admin, parent or steward can.</li>
+<li>Delete is soft for 30 days (recoverable), then permanent; the author confirms twice.</li>
+<li><strong>Deleting an account:</strong> Settings → Delete account. Step 1 asks what happens to the author&#39;s breadcrumbs: <em style="font-style: normal">Keep them for my family</em> (default; entries stay read-only and attributed, under the stewards) or <em style="font-style: normal">Delete them too</em>. Step 2 confirms with a plain summary and the close date. One 30-day window: nothing changes until the close date, signing in cancels it, and on that date the account closes and, if chosen, the breadcrumbs are permanently deleted. If no steward is chosen, step 1 offers to choose one first. Minors cannot delete their own account.</li>
+<li>An author can mark entries <strong>Preserved</strong>. Deleting a preserved entry needs a 30-day wait and re-entering the security code.</li>
+<li>Removing a member from a Family ends their access; it never deletes their breadcrumbs.</li>
+<li>Privacy-law deletion requests from the author are always honoured; preservation never overrides a living author&#39;s right to delete.</li>
+<li>When an author can no longer manage their account, their breadcrumbs become read-only and follow their recorded wishes.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; font-weight: 700">Preservation (built for 100+ years)</div>
+<ul style="font-size: 15px">
+<li>Originals are kept untouched; transcripts, tags and indexes can always be rebuilt from them.</li>
+<li>Archival copies in open formats (FLAC or WAV audio, standard video, plain-text and JSON transcripts with metadata), readable without the app.</li>
+<li>Three copies in two providers and two regions, including one write-once (object-lock) copy no one can alter or delete early.</li>
+<li>SHA-256 checksum per file, regular integrity checks, and a hash-chained audit log, so a descendant can verify a recording is unaltered.</li>
+<li>AI output is never written back into the corpus. The agent can be rebuilt on any future model.</li>
+<li><strong>Family export:</strong> a complete, self-contained archive (recordings, transcripts, family tree) on demand and on a schedule to storage the family controls.</li>
+<li><strong>Continuity plan:</strong> terms state the family owns its content; a data-escrow or archival-partner arrangement keeps Family archives retrievable if Breadcrumbs ever winds down.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; font-weight: 700">Security</div>
+<ul style="font-size: 15px">
+<li><strong>Sign-up (3 screens):</strong> 1 phone number + email + 18+ terms, with the text code entered on the same screen · 2 create security code · 3 enter it again, with a &quot;Use Face ID&quot; switch (on by default). The email is confirmed by a link the person taps whenever they like (no second code during sign-up); if it is still unconfirmed the next day, a single gentle reminder. Invitees follow the same three screens, with their number already filled in from the invite.</li>
+<li><strong>Opening the app (person&#39;s choice):</strong> at sign-up and in Settings the person chooses <em style="font-style: normal">Face ID</em> (recommended) or <em style="font-style: normal">Security code only</em>. Everyone has a security code; with Face ID chosen, the code is always available as the fallback.</li>
+<li><strong>Banking-app standards:</strong> biometrics only through the operating system (iOS LocalAuthentication, Android BiometricPrompt), with keys held in the Secure Enclave or Android Keystore, so the app never sees face data; adding a new face or fingerprint on the phone switches Face ID off for Breadcrumbs until the code is entered; auto-lock after 5 minutes in the background, never during a recording (recording continues; the lock applies when the person returns, and the draft is kept); app contents blurred in the app switcher; step-up confirmation (Face ID or code) before changing the code, phone number or email, exporting, signing out all devices or deleting the account; device-integrity checks (App Attest, Play Integrity) and jailbreak/root detection; TLS 1.2+ with certificate pinning; no breadcrumb content in notifications; unusual-sign-in monitoring; annual penetration test.</li>
+<li><strong>Security launch checklist (release blocked until every item passes):</strong> (1) security code verified server-side, salted hash only, lockouts at 5 and 10 tries tested; (2) obvious codes rejected; (3) new phone requires text code + security code, tested against a SIM-swap scenario; (4) every recovery path tested end to end with two proofs, and the 72-hour support hold enforced; (5) Face ID through the OS only, disabled after new biometric enrollment; (6) auto-lock at 5 minutes, never interrupting a recording; (7) step-up confirmation on every sensitive change; (8) app-switcher blur and no content in notifications; (9) device-integrity and jailbreak/root checks; (10) certificate pinning; (11) RLS on every table with minor-refusal tests passing; (12) external penetration test with all high and critical findings fixed.</li>
+<li><strong>Security code rules:</strong> one per person, never shared: each Family member creates their own at sign-up (enter twice); no admin, parent or relative can see it or set it (a parent can trigger a reset for their minor child through the parent&#39;s email); obvious codes blocked (111111, 123456, 654321); verified on the server, stored only as a salted hash; 5 wrong tries → sign in again with a text code; 10 wrong tries on a new phone → 1-hour lockout. Changeable in Settings.</li>
+<li><strong>New phone or reinstall (two-step):</strong> text code to the person&#39;s number (Supabase Auth phone OTP), then their security code. Forgot the code → reset with a 6-digit code to the verified email, then create a new one.</li>
+<li><strong>Two-step verification (2FA), always on:</strong> every new-phone sign-in and every recovery needs two different proofs from: something you have (a code to your phone number or your email), something you know (your security code), something you are (Face ID, on a known phone only).
+<table style="min-width: 640px; margin-top: 10px"><thead><tr><th>Situation</th><th>Proof 1</th><th>Proof 2</th></tr></thead><tbody>
+<tr><td>Opening the app on a known phone</td><td colspan="2">Face ID or security code (the phone itself is already verified)</td></tr>
+<tr><td>New phone or reinstall</td><td>Text code to your number</td><td>Security code</td></tr>
+<tr><td>Forgot security code</td><td>Text code to your number</td><td>Email code, then create a new code</td></tr>
+<tr><td>Lost phone number</td><td>Email code</td><td>Security code, then confirm the new number by text code</td></tr>
+<tr><td>Sensitive change (code, number, email, export, sign out everywhere, delete)</td><td>Already signed in</td><td>Face ID or security code again (step-up)</td></tr>
+<tr><td>Lost number and email</td><td colspan="2">Support confirms it&#39;s you using details on the account; 72-hour security hold; notices to the number and email on file</td></tr>
+</tbody></table></li>
+<li><strong>Change notices:</strong> changing the phone number triggers an email to the account&#39;s email; changing the email triggers a text to the account&#39;s number (sent to the person only, never to other Family members).</li>
+<li><strong>Behind the scenes (no extra steps for users):</strong> rate limits and lockouts on codes, 10-minute expiry, carrier SIM-swap checks where available, short-lived sessions with refresh-token rotation, &quot;Sign out on all devices&quot; revoking every session (global sign-out).</li>
+<li><strong>Minors are enforced on the server, not only in the interface.</strong> signing a minor out, changing their notification settings or deleting their account requires a household admin of that minor; <code>delete-account</code> refuses a minor caller; <code>entries</code> insert requires <code>life_stage = &#39;adult&#39;</code>. Each rule has a test that calls the function as a minor and expects a refusal.</li>
+<li>Destructive admin actions (removing a member, changing admins, exporting) need a second admin&#39;s approval.</li>
+<li>RLS on every table; service role only in Edge Functions; browser holds the anon key only.</li>
+<li>Encryption in transit and at rest, plus per-Family envelope encryption for recordings and sensitive profile fields.</li>
+<li>Only the retrieved passages go to Claude, never a whole corpus; confirm Anthropic&#39;s commercial data-retention terms and use zero data retention if the account qualifies.</li>
+<li>Access and admin audit log visible to Family admins; rate limits and alerts on unusual access.</li>
+<li>Immutable backups with point-in-time recovery; penetration test before launch; incident-response plan.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">06 — Build direction: iOS and Google Play</h2>
+<ul style="font-size: 15px">
+<li><strong>Recommended:</strong> one Expo (React Native) app for iOS and Android; Next.js only for the marketing site and admin. Confirm after inspecting the repo; migrate screen by screen.</li>
+<li>iOS builds with Xcode 26 / iOS 26 SDK; Android targets API 36. In-app account deletion, privacy labels and Data safety form.</li>
+<li>Recording keeps going when the screen locks (iOS background audio, Android microphone foreground service).</li>
+<li>Store reviewers get a test phone number with a fixed code and a demo family.</li>
+<li>Enroll both stores as an organization (D-U-N-S); avoids Google Play&#39;s 12-tester, 14-day rule for new personal accounts.</li>
+<li>EAS Build, Submit and Update; TestFlight and Play internal testing for the family beta. Full detail in <code>AGENTS.md</code> §14. Settled November 29: one Expo app for iOS and Android; Next.js only for the marketing site and admin.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">07 — Design tokens</h2>
+<ul style="font-size: 15px">
+<li>Interface localized in English, Spanish and French at launch (Inter covers all three). Right-to-left layouts and non-Latin scripts come with later languages.</li>
+<li>Inter only; italics disabled globally. Light and dark are a user preference available to Givers and Receivers alike; role is never signalled by theme.</li>
+<li>Obsidian <code>#0D0D0D</code> · Linen <code>#F7F5F2</code> · Ember <code>#C4714A</code>.</li>
+<li>Ember fills carry Obsidian text (white or Linen on Ember fails contrast). Muted text: <code>#625F5A</code> on Linen, <code>#A29E98</code> on Obsidian.</li>
+<li>Citation chips ≥ 28 px tall inline, with a full-width 72 px source row beneath every answer.</li>
+<li>Type: headlines 30 px / 400, quotes 18 px / 400 at 1.6 line height, names and buttons 500, labels 13 px / 400 sentence case in muted. No uppercase eyebrows, no weights above 500.</li>
+<li>Surfaces: chip <code>#1A1A1A</code> dark / <code>#FFFFFF</code> light for round buttons, the pill composer, tab bar and fields; raised chip <code>#2A2928</code> / <code>#EFECE7</code> for the active tab and inner pill buttons. Dividers are 1 px hairlines.</li>
+<li>One filled Ember control per screen: the voice / send button, or the screen&#39;s primary action. Fields are filled and rounded (14–18 px radius), never underlined.</li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">08 — Open decisions</h2>
+<ul style="font-size: 15px">
+<li>Speech-to-text provider and retrieval approach (full-text vs embeddings).</li>
+<li>Pronoun source for third-person answers (profile field vs Receiver label).</li>
+<li>Maximum recording length and upload size.</li>
+<li>Repo inspection to confirm route groups and existing tables before the migration is written.</li>
+<li>Resolved: breadcrumbs flow downstream only; Dad does not see his son&#39;s responses.</li>
+<li>Resolved: a grandchild chooses whom to ask, a parent or a grandparent. One thread per ancestor; every citation names whose entry it is.</li>
+<li>Resolved: grandparents can join after the rest of the family and contribute; every descendant can ask them.</li>
+<li>Resolved: an adult with their own family is both Giver and Receiver in one account (Ask, Record, Family). Linking to their parents is active once a parent confirms the relationship; from then on every breadcrumb from that parent and anyone above reaches the adult and their linked children automatically. Each adult couple administers their own household.</li>
+<li>Deferred to the Family page (after setup): stepchildren, a child&#39;s other parent, and whether a stepchild can ask their step-parent. Setup stays at three questions.</li>
+<li>Consent when an ancestor joins: their whole existing corpus becomes readable by every descendant. Decide whether they get a review step (or per-entry visibility) before the link goes live.</li>
+<li>Resolved: a Receiver asks one person at a time, any individual above them in the family, for advice, guidance or stories. The answer comes only from that person&#39;s own entries.</li>
+<li>Resolved: two circles. <strong>Direct line</strong>: parents, grandparents and up, linked parent to child. <strong>Extended family</strong>: aunts, uncles, cousins and so on, who take part only when invited into the Family. Extended members&#39; entries flow down to the younger generations of that Family.</li>
+<li>Whether members of the same generation (siblings, cousins) can ask each other once both are in the Family.</li>
+<li>How the line holds when a generation has no account (a grandparent whose recordings were uploaded by a child).</li>
+</ul>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

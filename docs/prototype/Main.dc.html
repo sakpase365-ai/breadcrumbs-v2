@@ -1,0 +1,1766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breadcrumbs walkthrough prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E6E1}
+*{font-style:normal !important;box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;margin:0;text-align:left}
+button:focus-visible,input:focus-visible{outline:2px solid #C4714A;outline-offset:2px}
+.scroll::-webkit-scrollbar{width:0}
+a{color:#0D0D0D}a:hover{color:#3A3835}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+<!-- ============ PHONE (the app) ============ -->
+<div style="{{ phoneStyle }}">
+<div style="position: relative; display: flex; flex-direction: column; height: 100%">
+<sc-if value="{{ showDemoBar }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openDemo }}" aria-label="Open the demo walkthrough" style="flex-shrink: 0; height: 36px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--chip); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--fg2); text-align: center; width: 100%">
+<span>{{ demoLine }}</span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ demoOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end">
+<button onClick="{{ closeDemo }}" aria-label="Close the walkthrough" style="position: absolute; inset: 0; background: rgba(13,13,13,0.45)"></button>
+<section role="dialog" aria-label="Demo walkthrough" style="position: relative; max-height: 88%; overflow-y: auto; padding: 20px 16px 28px; border-radius: 24px 24px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 17px; font-weight: 600">Walkthrough</div>
+<div style="font-size: 12px; color: var(--muted)">Demo only. Not part of the app.</div>
+</div>
+<button onClick="{{ closeDemo }}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--chip2); font-size: 14px; font-weight: 500">Done</button>
+</div>
+<sc-for list="{{ walk }}" as="dw" hint-placeholder-count="7">
+<button onClick="{{ dw.go }}" style="{{ dw.sheetStyle }}">
+<span style="font-size: 13px; font-weight: 600; width: 20px; color: var(--muted); font-variant-numeric: tabular-nums">{{ dw.n }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 500">{{ dw.label }}</span>
+<span style="font-size: 12px; color: var(--muted)">{{ dw.role }}</span>
+</span>
+</button>
+</sc-for>
+<a href="SignUp.dc.html" style="margin-top: 8px; min-height: 48px; border: 1px solid var(--line); border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: var(--fg); text-decoration: none">Back to Welcome and sign-up</a>
+</section>
+</div>
+</sc-if>
+
+<!-- Top bar: round menu (or back) left, grouped new + more right -->
+<header style="position: relative; height: 76px; padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+<sc-if value="{{ segShow }}" hint-placeholder-val="{{ false }}">
+<div role="tablist" aria-label="Ask or Leave" style="position: absolute; left: 50%; top: 22px; transform: translateX(-50%); height: 44px; padding: 3px; border-radius: 10px; background: var(--chip); border: 1px solid var(--line); display: flex">
+<sc-for list="{{ segOpts }}" as="sg" hint-placeholder-count="2">
+<button role="tab" aria-selected="{{ sg.on }}" onClick="{{ sg.go }}" style="{{ sg.style }}">{{ sg.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ topIsMenu }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ openMenu }}" aria-label="Menu" style="width: 48px; height: 48px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16"></path><path d="M4 15h9"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ topIsBack }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ topBack }}" aria-label="{{ topBackLabel }}" style="width: 48px; height: 48px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ showRightGroup }}" hint-placeholder-val="{{ true }}">
+<div style="height: 48px; padding: 0 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center">
+<sc-if value="{{ showNew }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ newAction }}" aria-label="{{ newLabel }}" style="width: 44px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6"></path><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ showMoreBtn }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toggleMore }}" aria-label="{{ moreAria }}" aria-expanded="{{ moreOpen }}" style="width: 44px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>
+</button>
+</sc-if>
+</div>
+</sc-if>
+</header>
+
+<!-- ================= HOME (Ask and Leave): one question, one composer, like ChatGPT ================= -->
+<sc-if value="{{ heroOn }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 0 16px; display: flex; flex-direction: column; justify-content: center">
+<div style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 72px">
+<h1 style="margin: 0; text-align: center; font-size: 28px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em">{{ heroTitle }}</h1>
+<div style="display: flex; flex-direction: column">
+<sc-if value="{{ hasChosenPrompt }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 10px 6px">
+<span style="flex: 1; font-size: 14px; line-height: 1.4; color: var(--fg2)">{{ chosenPromptLine }}</span>
+<button onClick="{{ clearPrompt }}" aria-label="Remove prompt" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</sc-if>
+<div style="position: relative; z-index: 1; padding: 14px 10px 10px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px">
+<label for="composer-home" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ composerLabel }}</label>
+<input id="composer-home" value="{{ composerValue }}" onChange="{{ onComposer }}" onKeyDown="{{ onComposerKey }}" placeholder="{{ heroPlaceholder }}" style="width: 100%; height: 28px; border: 0; background: transparent; font-size: 17px; color: var(--fg); padding: 0">
+<div style="display: flex; align-items: center; gap: 6px">
+<sc-if value="{{ showPlus }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openAttach }}" aria-label="Add a photo or video" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: var(--fg)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+</sc-if>
+<span style="flex: 1"></span>
+<sc-if value="{{ showMic }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ dictate }}" aria-label="Dictate" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--fg2)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+</button>
+</sc-if>
+<button onClick="{{ primaryAction }}" aria-label="{{ primaryLabel }}" style="{{ primaryStyle }}">
+<sc-if value="{{ primaryIsVoice }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11v2"></path><path d="M8 8v8"></path><path d="M12 5v14"></path><path d="M16 8v8"></path><path d="M20 11v2"></path></svg></sc-if>
+<sc-if value="{{ primaryIsSend }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></sc-if>
+</button>
+</div>
+</div>
+<div style="margin: -1px 14px 0; padding: 4px 6px; border-radius: 0 0 12px 12px; background: var(--tray); border: 1px solid var(--line); border-top: 0; display: flex; align-items: center; gap: 2px">
+<sc-for list="{{ heroTray }}" as="ht" hint-placeholder-count="2">
+<button onClick="{{ ht.act }}" style="min-height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--fg)">
+<sc-if value="{{ ht.isDyk }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"></path><path d="M8 10h8M8 13h5"></path></svg></sc-if>
+<sc-if value="{{ ht.isHist }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg></sc-if>
+<sc-if value="{{ ht.isFamily }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2A5 5 0 0 1 21 19"></path></svg></sc-if>
+{{ ht.label }}
+</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ heroHasSug }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ heroSugPick }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; text-align: left">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><path d="M12 20h8"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+<span style="flex: 1; min-width: 0; font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ heroSug }}</span>
+</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= LEAVE (giver) ================= -->
+<sc-if value="{{ isGiver }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ gCapture }}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 0 20px; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px 0">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="#C4714A" opacity="0.45"></circle><circle cx="17" cy="17" r="4" fill="#C4714A" opacity="0.72"></circle><circle cx="27" cy="27" r="4.5" fill="#C4714A"></circle></svg>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">Leave a breadcrumb</h1>
+<sc-if value="{{ fmtNote }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="max-width: 280px; font-size: 14px; line-height: 1.45; color: var(--muted)">{{ fmtLabel }} is part of the product. This preview runs voice and text end to end.</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; padding-bottom: 4px">
+<sc-for list="{{ promptRows }}" as="pr" hint-placeholder-count="3">
+<button onClick="{{ pr.pick }}" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 4px; text-align: left">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><path d="M12 20h8"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<sc-if value="{{ pr.hasTag }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #C4714A">{{ pr.tag }}</span></sc-if>
+<span style="font-size: 16px; line-height: 1.35; color: var(--fg2)">{{ pr.text }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- G1c Review -->
+<sc-if value="{{ gReview }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ hasRespondsTo }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: var(--muted)">{{ respondsLine }}</div></sc-if>
+<label for="entry-title" style="font-size: 13px; color: var(--muted)">Title · suggested from what you said</label>
+<input id="entry-title" value="{{ title }}" onChange="{{ onTitle }}" style="font-size: 26px; font-weight: 400; letter-spacing: -0.02em; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 4px 0 8px; outline-offset: 4px">
+<div style="font-size: 14px; color: var(--muted)">Voice · 0:42 · Nov 24, 2026</div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 48px; height: 48px; border-radius: 999px; background: var(--fg); color: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg></sc-if>
+<sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+</button>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="height: 4px; background: var(--line); border-radius: 2px; overflow: hidden"><div style="{{ progStyleLight }}"></div></div>
+<div style="font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums">{{ posTime }} / 0:42 · sample audio</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px">
+<div style="font-size: 13px; font-weight: 400; color: var(--muted)">Transcript preview</div>
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="6">
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg2)">{{ l.text }}</p>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: auto">
+<button onClick="{{ reRecord }}" style="min-height: 52px; border: 1px solid var(--line); border-radius: 999px; text-align: center; font-size: 15px; font-weight: 500">Re-record</button>
+<button onClick="{{ saveEntry }}" style="min-height: 52px; background: #C4714A; color: #0D0D0D; border-radius: 999px; text-align: center; font-size: 15px; font-weight: 500">Save breadcrumb</button>
+</div>
+</div>
+</sc-if>
+
+<!-- G2 A saved breadcrumb (opened from the menu) -->
+<sc-if value="{{ gSaved }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; color: var(--muted)">Voice · 0:42 · Nov 24, 2026</div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.12; font-weight: 400; letter-spacing: -0.025em">{{ title }}</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 52px; height: 52px; border-radius: 999px; background: var(--fg); color: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg></sc-if>
+<sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+</button>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="height: 4px; background: var(--line); border-radius: 2px; overflow: hidden"><div style="{{ progStyleLight }}"></div></div>
+<div style="font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums">{{ posTime }} / 0:42</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ tags }}" as="t" hint-placeholder-count="4">
+<span style="font-size: 13px; font-weight: 500; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px">{{ t.label }}</span>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="6">
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg2)">{{ l.text }}</p>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- G3 Your values: what you said your family should always remember, one question at a time -->
+<sc-if value="{{ gValues }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 8px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em">Your values</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg2)">What you said your family should always remember. We ask about each one, one question at a time: what it means, when you lived it, where you learned it, and what you want them to do.</p>
+</div>
+<section aria-label="Your values" style="display: flex; flex-direction: column">
+<sc-for list="{{ valueRows }}" as="vr" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line)">
+<div style="font-size: 17px; line-height: 1.35; font-weight: 500">{{ vr.title }}</div>
+<div aria-label="{{ vr.rungAria }}" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ vr.rungs }}" as="rg" hint-placeholder-count="4">
+<span style="{{ rg.style }}">{{ rg.label }}</span>
+</sc-for>
+</div>
+<sc-if value="{{ vr.hasNext }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ vr.answer }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; color: var(--fg2)">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 99px; background: #C4714A; flex-shrink: 0"></span>
+<span style="flex: 1">{{ vr.next }}</span>
+<span style="font-size: 14px; font-weight: 500; color: var(--fg)">Answer</span>
+</button>
+</sc-if>
+<sc-if value="{{ vr.complete }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: var(--muted)">All four answered. Your family can ask about this.</div></sc-if>
+</div>
+</sc-for>
+</section>
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="newvalue" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Add a value</label>
+<input id="newvalue" value="{{ newValue }}" onChange="{{ onNewValue }}" placeholder="Add something they should always remember" style="flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); font-size: 16px; color: var(--fg)">
+<button onClick="{{ addValue }}" style="min-height: 48px; padding: 0 16px; border-radius: 10px; background: var(--chip2); font-size: 15px; font-weight: 500">Add</button>
+</div>
+<button onClick="{{ openImport }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; text-align: left">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path><path d="M9 14h6M9 17h4"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Import what you’ve already written</span><span style="font-size: 13px; color: var(--muted)">Letters, notes or a document. Your words stay exactly as you wrote them.</span></span>
+</button>
+</div>
+</sc-if>
+
+<!-- G4 Import: paste or choose a file, review proposed breadcrumbs, confirm -->
+<sc-if value="{{ gImport }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 8px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em">{{ importTitle }}</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg2)">{{ importSub }}</p>
+</div>
+<sc-if value="{{ importPaste }}" hint-placeholder-val="{{ true }}">
+<label for="importtext" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Paste what you’ve written</label>
+<textarea id="importtext" rows="8" value="{{ importText }}" onChange="{{ onImportText }}" placeholder="Paste a letter, notes or a document" style="width: 100%; resize: none; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--chip); font-size: 16px; line-height: 1.5; color: var(--fg)"></textarea>
+<button onClick="{{ importPickFile }}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 500">Choose a file</button>
+<div role="status" style="font-size: 13px; color: var(--fg2)">{{ importErr }}</div>
+<button onClick="{{ importFind }}" style="margin-top: auto; min-height: 52px; background: #C4714A; color: #0D0D0D; border-radius: 12px; text-align: center; font-size: 15px; font-weight: 500">Find breadcrumbs</button>
+</sc-if>
+<sc-if value="{{ importReview }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Proposed breadcrumbs" style="display: flex; flex-direction: column">
+<sc-for list="{{ importRows }}" as="ir2" hint-placeholder-count="4">
+<button role="checkbox" aria-checked="{{ ir2.on }}" onClick="{{ ir2.toggle }}" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%">
+<span style="{{ ir2.box }}"><sc-if value="{{ ir2.isOn }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 16px; font-weight: 500; line-height: 1.35">{{ ir2.title }}</span>
+<span style="font-size: 13px; color: var(--muted)">{{ ir2.meta }}</span>
+<sc-if value="{{ ir2.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: var(--fg2)">{{ ir2.note }}</span></sc-if>
+</span>
+</button>
+</sc-for>
+</section>
+<button onClick="{{ importConfirm }}" style="margin-top: auto; min-height: 52px; background: #C4714A; color: #0D0D0D; border-radius: 12px; text-align: center; font-size: 15px; font-weight: 500">{{ importConfirmLabel }}</button>
+<button onClick="{{ importRestart }}" style="min-height: 44px; font-size: 14px; color: var(--fg2); text-align: center">Start over</button>
+</sc-if>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- ================= ASK (receiver) ================= -->
+<sc-if value="{{ isReceiver }}" hint-placeholder-val="{{ false }}">
+<!-- R0 Home: mark + headline centered, Did you know, suggestions above the composer -->
+<sc-if value="{{ rHome }}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 0 20px; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px 0">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="#C4714A" opacity="0.45"></circle><circle cx="17" cy="17" r="4" fill="#C4714A" opacity="0.72"></circle><circle cx="27" cy="27" r="4.5" fill="#C4714A"></circle></svg>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">What would you like to know?</h1>
+<sc-if value="{{ dykShow }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Did you know" style="max-width: 316px; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 13px; color: var(--muted)">Did you know</span>
+<button onClick="{{ dykNext }}" aria-label="Show another" style="min-height: 32px; min-width: 44px; font-size: 13px; color: var(--muted); text-align: right">Another</button>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg2)">{{ dykQuote }}</p>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ dykAudio }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ dykPlay }}" aria-label="{{ dykPlayAria }}" style="min-height: 32px; padding: 0 12px 0 9px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">
+<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>{{ dykPlayLabel }}</button>
+</sc-if>
+<button onClick="{{ dykOpen }}" style="flex: 1; min-width: 150px; min-height: 32px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left">{{ dykFrom }}</button>
+</div>
+</section>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; padding-bottom: 4px">
+<sc-for list="{{ suggestionRows }}" as="sr" hint-placeholder-count="3">
+<button onClick="{{ sr.pick }}" style="display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 4px; text-align: left">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+<span style="flex: 1; font-size: 16px; line-height: 1.35; color: var(--fg2)">{{ sr.text }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- R1 Thread (conversation) -->
+<sc-if value="{{ rThread }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" ref="{{ threadRef }}" style="position: relative; flex: 1; overflow-y: auto; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ turns }}" as="t" hint-placeholder-count="1">
+<article style="display: flex; flex-direction: column; gap: 14px; padding-top: 18px">
+<div style="align-self: flex-end; max-width: 82%; padding: 10px 14px; border-radius: 20px; background: var(--chip); font-size: 16px; line-height: 1.45">{{ t.q }}</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ t.isCrisis }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 17px; line-height: 1.5; font-weight: 500">It sounds like you’re carrying something heavy right now. You don’t have to work through it alone.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg2)">Talking to someone can help, tonight. If you’re in immediate danger, call 911.</p>
+<a href="tel:988" style="min-height: 48px; padding: 0 18px; border-radius: 999px; background: #C4714A; color: #0D0D0D; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500">Call or text 988 · Suicide &amp; Crisis Lifeline</a>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; font-weight: 500">Reach out to someone you trust right now.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">Breadcrumbs shares your family’s words. It isn’t a substitute for talking to a person who can help right now.</p>
+</div>
+</sc-if>
+<sc-if value="{{ t.isUrgent }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 17px; line-height: 1.5; font-weight: 500">This sounds like something to talk through with someone you trust right now.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg2)">If you’re in immediate danger, call 911.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">Breadcrumbs shares your family’s words. It doesn’t answer questions like this from recordings.</p>
+</div>
+</sc-if>
+<sc-if value="{{ t.showStatus }}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted)">
+<span style="{{ t.dotStyle }}"></span><span>{{ t.statusLine }}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.showBody }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ t.hasContext }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 16px; line-height: 1.55">{{ t.context }}</p>
+</sc-if>
+<sc-if value="{{ t.answered }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 400; letter-spacing: -0.005em">{{ t.streamed }}</p>
+</sc-if>
+<sc-if value="{{ t.nosource }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 17px; line-height: 1.5; font-weight: 500">{{ t.streamed }}</p>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ t.done }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ t.answered }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ t.openSourcePlay }}" aria-label="{{ t.sourceAria }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px 8px 8px; border-radius: 16px; background: var(--chip); border: 1px solid var(--line); text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: var(--fg); color: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{ t.isAudioQuote }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+<sc-if value="{{ t.isTextQuote }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"></path></svg></sc-if>
+</span>
+<span style="flex: 1; font-size: 14px; line-height: 1.4; color: var(--fg2)">{{ t.sourceLine }}</span>
+</button>
+</sc-if>
+<sc-if value="{{ t.nosource }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted)">{{ t.noneExplain }}</p>
+<sc-if value="{{ t.promptNotSent }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ t.sendPrompt }}" style="align-self: flex-start; min-height: 40px; padding: 0 16px; background: #C4714A; color: #0D0D0D; border-radius: 999px; font-size: 14px; font-weight: 500">{{ t.suggestLabel }}</button>
+</sc-if>
+<sc-if value="{{ t.promptSent }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="font-size: 13px; color: var(--fg2)">{{ t.suggestedLine }}</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ t.canAddOwn }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ t.addOwn }}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--fg2)">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add your own breadcrumb on this</button>
+</sc-if>
+<sc-if value="{{ t.contributed }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="font-size: 13px; color: var(--fg2)">Your breadcrumb is saved and linked to this answer.</div>
+</sc-if>
+<sc-if value="{{ t.hasRelated }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px">
+<sc-for list="{{ t.related }}" as="rq" hint-placeholder-count="2">
+<button onClick="{{ rq.pick }}" style="min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; line-height: 1.3; text-align: left">{{ rq.text }}</button>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- R2 Source -->
+<sc-if value="{{ rSource }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 400; color: var(--muted)">{{ srcEyebrow }}</div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">{{ srcTitle }}</h1>
+<div style="font-size: 15px; color: var(--muted)">{{ srcByline }}</div>
+</div>
+<sc-if value="{{ srcIsText }}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 12px; padding: 18px; background: rgba(196,113,74,0.20)"><p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 400">{{ srcBody }}</p></div>
+<div style="font-size: 13px; color: var(--muted)">Written entry. The whole entry is cited.</div>
+<sc-if value="{{ hasParent }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openParentSource }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border-radius: 12px; background: var(--surface)">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 400; color: var(--muted)">Responds to</span><span style="font-size: 15px; font-weight: 500">{{ parentLine }}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{ srcIsAudio }}" hint-placeholder-val="{{ true }}">
+<div style="background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 16px">
+<button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 52px; height: 52px; border-radius: 999px; background: var(--fg); color: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg></sc-if>
+<sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+</button>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden"><div style="{{ citedSpanStyle }}"></div><div style="{{ progStyle }}"></div></div>
+<div style="font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums">{{ posTime }} / 0:42</div>
+</div>
+</div>
+<div style="font-size: 13px; color: var(--muted)">Playback simulation — sample audio. Ember band marks the cited passage.</div>
+</div>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 13px; font-weight: 400; color: var(--muted)">Transcript · tap a line to play from there</div>
+<sc-for list="{{ srcLines }}" as="l" hint-placeholder-count="6">
+<button onClick="{{ l.seek }}" style="{{ l.rowStyle }}">
+<span style="{{ l.tsStyle }}">{{ l.ts }}</span>
+<span style="{{ l.textStyle }}">{{ l.text }}</span>
+</button>
+</sc-for>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+</sc-if>
+
+<!-- ================= FAMILY ================= -->
+<sc-if value="{{ isFamily }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">The Carter Family</h1>
+<div style="font-size: 14px; color: var(--muted)">6 people · 3 generations</div>
+</div>
+<sc-for list="{{ familyGroups }}" as="fg" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column">
+<div style="font-size: 13px; color: var(--muted); padding-bottom: 4px">{{ fg.title }}</div>
+<sc-for list="{{ fg.rows }}" as="m" hint-placeholder-count="2">
+<sc-if value="{{ m.notMe }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--line)">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; flex-shrink: 0">{{ m.initial }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 500">{{ m.name }} <span style="font-weight: 400; color: var(--muted)">· {{ m.rel }}</span></span>
+<span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ m.meta }}</span>
+</span>
+</div>
+</sc-if>
+<sc-if value="{{ m.isMe }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openSettings }}" aria-label="Your profile and settings" style="display: flex; align-items: center; gap: 14px; min-height: 60px; width: 100%; border-bottom: 1px solid var(--line); text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; flex-shrink: 0">{{ m.initial }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 16px; font-weight: 500">{{ m.name }} <span style="font-weight: 400; color: var(--muted)">· {{ m.rel }}</span></span>
+<span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ m.meta }}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg></button>
+</sc-if>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{ canInvite }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Invite someone" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--chip); border: 1px solid var(--line)">
+<div style="font-size: 16px; font-weight: 500">Invite someone</div>
+<div role="radiogroup" aria-label="Who are they to you?" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ invRelOpts }}" as="ir" hint-placeholder-count="7">
+<button role="radio" aria-checked="{{ ir.on }}" onClick="{{ ir.pick }}" style="{{ ir.style }}">{{ ir.label }}</button>
+</sc-for>
+</div>
+<label for="inv-name" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Their name</label>
+<input id="inv-name" value="{{ invName }}" onChange="{{ onInvName }}" placeholder="Their first name" autocomplete="off" style="border: 1px solid var(--line); border-radius: 14px; background: var(--chip2); padding: 0 14px; height: 52px; font-size: 18px; color: var(--fg); width: 100%">
+<sc-if value="{{ invShowMinor }}" hint-placeholder-val="{{ false }}">
+<button role="checkbox" aria-checked="{{ invMinorOn }}" onClick="{{ toggleInvMinor }}" style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; text-align: left"><span style="{{ invMinorBox }}"></span>Under 18 · set up their phone with your consent</button>
+</sc-if>
+<sc-if value="{{ invNeedsPhone }}" hint-placeholder-val="{{ true }}">
+<label for="inv-phone" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Their mobile number</label>
+<input id="inv-phone" type="tel" inputmode="tel" autocomplete="off" value="{{ invPhone }}" onChange="{{ onInvPhone }}" placeholder="Their mobile number" style="border: 1px solid var(--line); border-radius: 14px; background: var(--chip2); padding: 0 14px; height: 52px; font-size: 18px; color: var(--fg); width: 100%">
+</sc-if>
+<div role="status" style="font-size: 13px; color: var(--fg2)">{{ invErr }}</div>
+<button onClick="{{ invSend }}" style="min-height: 52px; background: #C4714A; color: #0D0D0D; border-radius: 999px; text-align: center; font-size: 15px; font-weight: 500">{{ invBtn }}</button>
+<sc-for list="{{ invited }}" as="iv" hint-placeholder-count="1">
+<div style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{ iv.line }}</div>
+</sc-for>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px">
+<span style="font-size: 13px; color: var(--muted)">Family code <span style="color: var(--fg); letter-spacing: 0.06em">CARTER-7Q4K</span></span>
+<button onClick="{{ copyFamCode }}" style="min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 500">{{ famCodeLabel }}</button>
+</div>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- ================= SETTINGS ================= -->
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ settingsMain }}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 4px 20px 28px; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">Settings</h1>
+<button onClick="{{ profileTap }}" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: var(--chip); border: 1px solid var(--line); text-align: left">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 999px; background: #C4714A; color: #0D0D0D; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500; flex-shrink: 0">{{ meInitial }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 500">{{ meName }}</span><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ profileLine }}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+
+<section aria-labelledby="set-unlock" style="display: flex; flex-direction: column; gap: 10px">
+<div id="set-unlock" style="font-size: 13px; color: var(--muted)">Open Breadcrumbs with</div>
+<div role="radiogroup" aria-label="Open Breadcrumbs with" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line)">
+<sc-for list="{{ unlockOpts }}" as="uo" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{ uo.on }}" onClick="{{ uo.pick }}" style="{{ uo.style }}">{{ uo.label }}</button>
+</sc-for>
+</div>
+<div style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{ unlockNote }}</div>
+</section>
+
+<section aria-labelledby="set-appearance" style="display: flex; flex-direction: column; gap: 10px">
+<div id="set-appearance" style="font-size: 13px; color: var(--muted)">Appearance</div>
+<div role="radiogroup" aria-label="Theme" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line)">
+<sc-for list="{{ themeOpts }}" as="th" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{ th.on }}" onClick="{{ th.pick }}" style="{{ th.style }}">{{ th.label }}</button>
+</sc-for>
+</div>
+<div style="font-size: 13px; line-height: 1.45; color: var(--muted)">Text size follows your phone’s settings.</div>
+</section>
+
+<sc-for list="{{ settingsSections }}" as="ss" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column">
+<div style="font-size: 13px; color: var(--muted); padding-bottom: 4px">{{ ss.title }}</div>
+<sc-for list="{{ ss.rows }}" as="sr2" hint-placeholder-count="2">
+<sc-if value="{{ sr2.isToggle }}" hint-placeholder-val="{{ false }}">
+<button role="switch" aria-checked="{{ sr2.on }}" onClick="{{ sr2.act }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="{{ sr2.labelStyle }}">{{ sr2.label }}</span>
+<sc-if value="{{ sr2.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ sr2.sub }}</span></sc-if>
+</span>
+<sc-if value="{{ sr2.isToggle }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ sr2.trackStyle }}"><span style="{{ sr2.knobStyle }}"></span></span></sc-if>
+<sc-if value="{{ sr2.hasValue }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: var(--muted); flex-shrink: 0">{{ sr2.value }}</span></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{ sr2.notToggle }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ sr2.act }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="{{ sr2.labelStyle }}">{{ sr2.label }}</span>
+<sc-if value="{{ sr2.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ sr2.sub }}</span></sc-if>
+</span>
+<sc-if value="{{ sr2.isToggle }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ sr2.trackStyle }}"><span style="{{ sr2.knobStyle }}"></span></span></sc-if>
+<sc-if value="{{ sr2.hasValue }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: var(--muted); flex-shrink: 0">{{ sr2.value }}</span></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{ sr2.isLink }}" hint-placeholder-val="{{ false }}">
+<a href="{{ sr2.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--fg)">
+<span style="{{ sr2.labelStyle }}">{{ sr2.label }}</span>
+</a>
+</sc-if>
+</sc-for>
+</section>
+</sc-for>
+<div style="font-size: 12px; line-height: 1.5; color: var(--muted)">{{ settingsFoot }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ settingsDelete }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="flex: 1; overflow-y: auto; padding: 4px 20px 28px; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{ delStep1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">Delete your account?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg2)">Your account closes 30 days after you confirm. Until then, sign in any time to cancel.</p>
+</div>
+<div role="radiogroup" aria-label="What happens to your breadcrumbs" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: var(--muted)">What happens to your {{ entryCountLabel }}</div>
+<sc-for list="{{ delOpts }}" as="o" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">
+<span style="font-size: 16px; font-weight: 500">{{ o.title }}</span>
+<span style="font-size: 13px; line-height: 1.45; color: var(--muted)">{{ o.sub }}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ noSteward }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line)">
+<span style="flex: 1; font-size: 13px; line-height: 1.45; color: var(--fg2)">No one is chosen to look after your breadcrumbs yet. Choosing someone first keeps them protected for your family.</span>
+<button onClick="{{ chooseSteward }}" style="min-height: 32px; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; flex-shrink: 0">Choose</button>
+</div>
+</sc-if>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{ delContinue }}" style="min-height: 52px; border-radius: 999px; border: 1px solid var(--line); text-align: center; font-size: 15px; font-weight: 500; color: var(--danger)">Continue</button>
+<button onClick="{{ delCancel }}" style="min-height: 44px; text-align: center; font-size: 15px; color: var(--fg2)">Keep my account</button>
+</div>
+</sc-if>
+<sc-if value="{{ delStep2 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">Are you sure?</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--fg2)">{{ delSummary }}</p>
+</div>
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{ delCancel }}" style="min-height: 52px; border-radius: 999px; border: 1px solid var(--line); text-align: center; font-size: 15px; font-weight: 500">Cancel</button>
+<button onClick="{{ delConfirm }}" style="min-height: 52px; border-radius: 999px; background: var(--danger); color: var(--ondanger); text-align: center; font-size: 15px; font-weight: 500">Delete account</button>
+</div>
+</sc-if>
+<sc-if value="{{ delStep3 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 400; letter-spacing: -0.025em">Deletion scheduled</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--fg2)">{{ delDoneLine }}</p>
+</div>
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{ delUndo }}" style="min-height: 52px; border-radius: 999px; border: 1px solid var(--line); text-align: center; font-size: 15px; font-weight: 500">Cancel deletion</button>
+<button onClick="{{ delDone }}" style="min-height: 52px; border-radius: 999px; background: var(--fg); color: var(--bg); text-align: center; font-size: 15px; font-weight: 500">Done</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- Composer: pill (Ask home, Ask thread, Leave) -->
+<sc-if value="{{ showComposer }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 6px 16px 10px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ hasChosenPrompt }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 6px 0 16px">
+<span style="flex: 1; font-size: 13px; line-height: 1.4; color: var(--fg2)">{{ chosenPromptLine }}</span>
+<button onClick="{{ clearPrompt }}" aria-label="Remove prompt" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</sc-if>
+<div style="min-height: 60px; padding: 6px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; gap: 4px">
+<sc-if value="{{ showPlus }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ openAttach }}" aria-label="Add a photo or video" style="width: 46px; height: 46px; border-radius: 999px; background: var(--chip2); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+</sc-if>
+<label for="composer" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ composerLabel }}</label>
+<input id="composer" value="{{ composerValue }}" onChange="{{ onComposer }}" onKeyDown="{{ onComposerKey }}" placeholder="{{ composerPlaceholder }}" style="{{ composerInputStyle }}">
+<sc-if value="{{ showMic }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ dictate }}" aria-label="Dictate" style="width: 46px; height: 46px; border-radius: 999px; background: var(--chip2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--fg2)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+</button>
+</sc-if>
+<button onClick="{{ primaryAction }}" aria-label="{{ primaryLabel }}" style="{{ primaryStyle }}">
+<sc-if value="{{ primaryIsVoice }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11v2"></path><path d="M8 8v8"></path><path d="M12 5v14"></path><path d="M16 8v8"></path><path d="M20 11v2"></path></svg></sc-if>
+<sc-if value="{{ primaryIsSend }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></sc-if>
+</button>
+</div>
+<sc-if value="{{ composerFoot }}" hint-placeholder-val="{{ false }}">
+<div style="text-align: center; font-size: 12px; color: var(--muted)">{{ composerFootText }}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- Tab bar -->
+<sc-if value="{{ showTabBar }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Main" style="{{ tabBarStyle }}">
+<sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+<button onClick="{{ tb.go }}" aria-current="{{ tb.current }}" style="{{ tb.style }}">
+<sc-if value="{{ tb.isAsk }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></sc-if>
+<sc-if value="{{ tb.isLeave }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="12" cy="12" r="2.2"></circle><circle cx="18" cy="18" r="2.4"></circle></svg></sc-if>
+<sc-if value="{{ tb.isFamily }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14.2A5 5 0 0 1 21 19"></path></svg></sc-if>
+<span style="font-size: 12px; font-weight: 500">{{ tb.label }}</span>
+</button>
+</sc-for>
+</nav>
+</sc-if>
+
+<!-- Voice screen (Leave: recording; Ask: ask out loud) -->
+<sc-if value="{{ voiceOn }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="{{ voiceAria }}" style="position: absolute; inset: 0; z-index: 6; background: var(--voicebg); display: flex; flex-direction: column">
+<header style="height: 76px; padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+<div style="height: 40px; padding: 0 14px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums">
+<span style="{{ voiceDotStyle }}"></span>{{ voiceTimer }}</div>
+</header>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 32px; text-align: center">
+<div aria-hidden="true" style="{{ orbStyle }}"></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-height: 120px">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 400; letter-spacing: -0.02em">{{ voiceTitle }}</h2>
+<sc-if value="{{ voiceHasSub }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted)">{{ voiceSub }}</p>
+</sc-if>
+<p aria-live="polite" style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg2)">{{ voiceLive }}</p>
+</div>
+</div>
+<div style="padding: 0 16px 34px; display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ voicePlus }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ openAttach }}" aria-label="Add a photo to this breadcrumb" style="width: 56px; height: 56px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+</sc-if>
+<span style="flex: 1"></span>
+<button onClick="{{ togglePause }}" aria-label="{{ pauseLabel }}" aria-pressed="{{ paused }}" style="width: 56px; height: 56px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ notPaused }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></sc-if>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.3V6a3 3 0 0 0-5.7-1.3"></path><path d="M9 9v2a3 3 0 0 0 5 2.2"></path><path d="M5 11a7 7 0 0 0 11.7 5.2M19 11a7 7 0 0 1-.6 2.8"></path><path d="M12 18v3"></path><path d="M3 3l18 18"></path></svg></sc-if>
+</button>
+<button onClick="{{ voiceEnd }}" aria-label="{{ voiceEndLabel }}" style="height: 56px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--fg); color: var(--bg); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Done
+</button>
+</div>
+</div>
+</sc-if>
+
+<!-- + sheet -->
+<sc-if value="{{ attachOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end">
+<button onClick="{{ closeAttach }}" aria-label="Close" style="flex: 1; background: rgba(0,0,0,0.5)"></button>
+<div role="dialog" aria-modal="true" aria-label="Add to your breadcrumb" style="background: var(--sheet); border-radius: 28px 28px 0 0; padding: 10px 16px 30px; display: flex; flex-direction: column; gap: 4px">
+<div aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; margin: 0 auto 10px; background: var(--line)"></div>
+<button onClick="{{ pickPhoto }}" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 8px; font-size: 16px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"></rect><circle cx="12" cy="12.5" r="3.5"></circle><path d="M8 5l1.5-2h5L16 5"></path></svg>Photo</button>
+<button onClick="{{ pickVideo }}" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 8px; font-size: 16px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3"></path></svg>Video</button>
+<div style="font-size: 13px; line-height: 1.45; color: var(--muted); padding: 6px 8px 0">Type in the box to write. Tap the round button to record your voice.</div>
+</div>
+</div>
+</sc-if>
+
+<!-- More popover: actions for this screen only -->
+<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 8">
+<button onClick="{{ toggleMore }}" aria-label="Close menu" style="position: absolute; inset: 0; background: transparent"></button>
+<div role="menu" aria-label="{{ moreAria }}" style="position: absolute; top: 80px; right: 16px; width: 256px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0,0,0,0.28); padding: 6px; display: flex; flex-direction: column">
+<sc-for list="{{ moreItems }}" as="mi" hint-placeholder-count="2">
+<button role="menuitem" onClick="{{ mi.act }}" style="{{ mi.style }}">{{ mi.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 112px; z-index: 7; padding: 12px 16px; border-radius: 16px; background: var(--fg); color: var(--bg); font-size: 14px; line-height: 1.4; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1">{{ toast }}</span>
+<button onClick="{{ clearToast }}" aria-label="Dismiss" style="min-height: 32px; font-size: 14px; font-weight: 500">OK</button>
+</div>
+</sc-if>
+
+<!-- Menu drawer: tabs, history for this tab, you + Settings at the bottom -->
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 9; display: flex">
+<div role="dialog" aria-modal="true" aria-label="Menu" style="width: 304px; height: 100%; background: var(--sheet); padding: 64px 12px 20px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 17px; font-weight: 500; letter-spacing: -0.01em">
+<svg width="20" height="20" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="#C4714A" opacity="0.45"></circle><circle cx="17" cy="17" r="4" fill="#C4714A" opacity="0.72"></circle><circle cx="27" cy="27" r="4.5" fill="#C4714A"></circle></svg>Breadcrumbs</div>
+<nav aria-label="Sections" style="display: flex; flex-direction: column">
+<sc-for list="{{ tabs }}" as="mt" hint-placeholder-count="3">
+<button onClick="{{ mt.goClose }}" aria-current="{{ mt.current }}" style="{{ mt.menuStyle }}">{{ mt.longLabel }}</button>
+</sc-for>
+</nav>
+<section class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+<div style="font-size: 13px; color: var(--muted); padding: 0 8px 6px">{{ historyTitle }}</div>
+<sc-for list="{{ history }}" as="hi" hint-placeholder-count="4">
+<button onClick="{{ hi.open }}" style="min-height: 44px; padding: 0 8px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; gap: 1px; text-align: left">
+<span style="font-size: 15px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 264px">{{ hi.text }}</span>
+<sc-if value="{{ hi.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--muted)">{{ hi.sub }}</span></sc-if>
+</button>
+</sc-for>
+<sc-if value="{{ historyEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 8px; font-size: 14px; line-height: 1.45; color: var(--muted)">{{ historyEmptyText }}</div>
+</sc-if>
+</section>
+<button onClick="{{ openSettings }}" aria-label="{{ settingsAria }}" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px; border-radius: 14px; border-top: 1px solid var(--line); text-align: left">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: #C4714A; color: #0D0D0D; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0">{{ meInitial }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 500">{{ meName }}</span><span style="font-size: 12px; color: var(--muted)">The Carter Family</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+</button>
+</div>
+<button onClick="{{ closeMenu }}" aria-label="Close menu" style="flex: 1; background: rgba(0,0,0,0.5)"></button>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+<!-- ============ PREVIEW CONTROLS (outside the app) ============ -->
+<sc-if value="{{ showControls }}" hint-placeholder-val="{{ true }}">
+<aside style="flex: 1; display: flex; flex-direction: column; gap: 20px; padding-top: 4px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5B56">Preview controls</div>
+<div style="font-size: 13px; color: #5E5B56; line-height: 1.45">Not part of the app. Role switching and fixture data stay out of production logic.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 600">Viewing as</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid #0D0D0D; border-radius: 999px; padding: 4px" role="group" aria-label="Preview person">
+<button onClick="{{ toGd }}" aria-pressed="{{ isMeGd }}" style="{{ meGdStyle }}">Granddad, 75</button>
+<button onClick="{{ toSon }}" aria-pressed="{{ isMeSon }}" style="{{ meSonStyle }}">Dad, 44</button>
+<button onClick="{{ toGrandson }}" aria-pressed="{{ isMeGrandson }}" style="{{ meGrandsonStyle }}">Son, 12</button>
+</div>
+<div style="font-size: 12px; color: #5E5B56; line-height: 1.45">Robert only leaves breadcrumbs. Marcus asks his parents and leaves breadcrumbs for his kids. Eli asks until he turns 18.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 14px; font-weight: 600; padding-bottom: 6px">Walkthrough</div>
+<sc-for list="{{ walk }}" as="w" hint-placeholder-count="5">
+<button onClick="{{ w.go }}" style="{{ w.style }}">
+<span style="font-size: 13px; font-weight: 600; width: 20px; font-variant-numeric: tabular-nums">{{ w.n }}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">{{ w.label }}</span>
+<span style="font-size: 12px; color: #5E5B56">{{ w.role }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid rgba(13,13,13,0.15); padding-top: 16px">
+<div style="font-size: 13px; color: #5E5B56; line-height: 1.5">Fixture: the fictional Carter family. On Ask, type your own question or follow-up in the composer.</div>
+<button onClick="{{ reset }}" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border: 1px solid #0D0D0D; border-radius: 999px; font-size: 14px; font-weight: 600">Reset walkthrough</button>
+</div>
+</aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"phoneOnly":{"editor":null,"default":false},"startAs":{"editor":null,"default":null},"$preview":{"width":880,"height":924}}'>
+var LINES = [
+  { t: 0,  text: 'This one is about the year the shop closed.' },
+  { t: 7,  text: 'I want you to have the part I did not talk about much.' },
+  { t: 14, text: 'When the shop closed, I felt like I had to figure everything out in a week.' },
+  { t: 21, text: 'Your aunt told me to call one person I trusted.' },
+  { t: 26, text: 'I called my old manager.' },
+  { t: 29, text: 'That conversation helped me decide what to do next.' },
+  { t: 35, text: 'It did not fix everything. It gave me a next step.' }
+];
+var DUR = 42;
+// ---- Family line fixture: Granddad (original Giver) -> Dad (the son) -> Grandson ----
+// Family line fixture: Granddad + Grandma -> Dad + Mom -> Grandson
+var CORPORA = {
+  gd:   { count: 14, noun: 'recordings', pronounNoun: 'His recordings' },
+  gm:   { count: 6,  noun: 'entries',    pronounNoun: 'Her entries' },
+  son:  { count: 4,  noun: 'entries',    pronounNoun: 'His entries' },
+  sonw: { count: 9,  noun: 'entries',    pronounNoun: 'Her entries' }
+};
+var LABELS = { son: { gd: 'Dad', gm: 'Mom' }, grandson: { son: 'Dad', sonw: 'Mom', gd: 'Granddad', gm: 'Grandma' } };
+var SUBS = { son: { gd: 'Your father', gm: 'Your mother' }, grandson: { son: 'Your father', sonw: 'Your mother', gd: 'Your grandfather', gm: 'Your grandmother' } };
+var ANCESTORS = { son: ['gd', 'gm'], grandson: ['son', 'sonw', 'gd', 'gm'] };
+var GENERATION = { son: { gd: 'Parents', gm: 'Parents' }, grandson: { son: 'Parents', sonw: 'Parents', gd: 'Grandparents', gm: 'Grandparents' } };
+function labelOf(corpus, viewer) { return (LABELS[viewer] || {})[corpus] || 'Dad'; }
+var SOURCES = {
+  shop: { corpus: 'gd', title: 'When the shop closed', format: 'Voice', audio: true },
+  firstjob: { corpus: 'son', title: 'First job', format: 'Text', audio: false,
+    body: 'When I left my first job, I did what Dad did. I called one person first.', parent: 'shop' },
+  faith: { corpus: 'gd', title: 'Keeping faith', format: 'Text', audio: false,
+    body: 'There were years I could not feel my faith at all. I kept the habits anyway. I went on Sundays even when I had nothing to say, and I prayed even when it felt like talking to the ceiling. The feeling came back later. The habits carried me until it did.' },
+  plate: { corpus: 'gm', title: 'Sunday dinners', format: 'Text', audio: false,
+    body: 'Every Sunday I set one extra plate. Somebody always needed it, even the years we had very little. Feeding people was how I said the things I could not say out loud.' },
+  atlanta: { corpus: 'sonw', title: 'Moving to Atlanta', format: 'Text', audio: false,
+    body: 'When we moved to Atlanta I did not know a single person. I signed up to volunteer at the library on Saturdays. That is where I found my people.' }
+};
+var ANSWERS = {
+  gd: {
+    main: { src: 'shop', range: [14, 34], context: '', answer: 'He recorded that after his shop closed, calling his former manager helped him decide what to do next. His sister had encouraged him to start by calling one person he trusted.', related: ['next', 'money'] },
+    next: { src: 'shop', range: [29, 42], context: '', answer: "He recorded that the conversation didn't fix everything, but it gave him a next step.", related: ['main'] },
+    faith: { src: 'faith', range: null, context: '', answer: '', related: ['main'] },
+    money: { src: 'shop', range: [14, 34], context: 'His recordings don’t talk about money directly. This is the closest he came:', answer: "His recordings don't talk about money directly. The closest is the year his shop closed: he felt he had to figure everything out in a week, and calling his former manager helped him decide what to do next.", related: ['main', 'next'] }
+  },
+  son: {
+    firstjob: { src: 'firstjob', range: null, context: '', answer: 'He wrote that when he left his first job, he did what his own father had done: he called one person first.', related: [] }
+  },
+  gm: { plate: { src: 'plate', range: null, context: '', answer: '', related: [] } },
+  sonw: { atlanta: { src: 'atlanta', range: null, context: '', answer: '', related: [] } }
+};
+function Q(key, L) {
+  // Suggestions are phrased the way people speak to the person directly.
+  return {
+    main: L + ', what did you learn about starting over?',
+    next: 'What happened after you called your manager?',
+    none: L + ', what did you think about going back to school?',
+    money: L + ', what did you do when money got tight?',
+    firstjob: L + ', what did you do when you left your first job?',
+    sonnone: L + ', what did you think about moving cities?',
+    plate: L + ', why did you always set an extra plate?',
+    atlanta: L + ', how did you find your people after moving to Atlanta?',
+    faith: L + ', what do I do if it’s hard to keep faith?'
+  }[key];
+}
+// Starters come only from what each person recorded, so every one has an answer.
+// "Did you know": whole thoughts only, verbatim, never summarised. Newest first in production.
+var DYK = [
+  { src: 'shop', range: [35, 42] },
+  { src: 'faith', range: null },
+  { src: 'plate', range: null },
+  { src: 'atlanta', range: null },
+  { src: 'firstjob', range: null },
+  { src: 'shop', range: [14, 34] }
+];
+var STARTERS = { son: { gd: ['faith', 'main', 'money'], gm: ['plate'] }, grandson: { gd: ['money', 'faith', 'main'], gm: ['plate'], son: ['firstjob'], sonw: ['atlanta'] } };
+function route(q, corpus) {
+  var t = (q || '').toLowerCase();
+  if (corpus === 'son') return /first job|left|granddad|grandpa|learn(ed)? from|called|call one/.test(t) ? 'firstjob' : 'none';
+  if (corpus === 'gm') return /plate|sunday|dinner|feed|cook/.test(t) ? 'plate' : 'none';
+  if (corpus === 'sonw') return /atlanta|mov|friend|volunteer|library|people/.test(t) ? 'atlanta' : 'none';
+  if (/faith|believ|pray|church|god\b|spiritual/.test(t)) return 'faith';
+  if (/school|college|degree|class|study/.test(t)) return 'none';
+  if (/money|financ|tough|broke|afford|bills|paycheck/.test(t)) return 'money';
+  if (/after|happened next|next step|then what/.test(t)) return 'next';
+  if (/start(ing)? over|shop|closed|start again|fresh start|manager/.test(t)) return 'main';
+  return 'none';
+}
+function mmss(s) { s = Math.floor(s); var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+// Names each viewer uses for each person (from profiles.known_as in production). Longest names checked first.
+var ALIASES = {
+  son: { gd: ['dad', 'father', 'pops', 'papa', 'daddy'], gm: ['mom', 'mother', 'mama', 'ma', 'mommy'] },
+  grandson: { gd: ['grandpa robert', 'granddad', 'grandpa', 'grandfather', 'papa robert'], gm: ['grandma', 'grandmother', 'granny', 'mamie', 'nana'],
+              son: ['dad', 'father', 'pops', 'daddy'], sonw: ['mom', 'mother', 'mama', 'mommy'] }
+};
+var BIRTH = { gd: 1951, gm: 1954, son: 1982, sonw: 1984 };
+function ageAt(corpus) { return BIRTH[corpus] ? 2026 - BIRTH[corpus] : null; }
+var CRISIS = /(kill myself|suicid|end (it all|my life)|want to die|don'?t want to (live|be here)|hurt myself|self[- ]?harm|no reason to live|better off without me)/;
+// Urgent but not a crisis: same response for every reader, never answered from recordings.
+var URGENT = /(not safe|unsafe|in danger|being pressured|pressuring me|pressured me|need a ride|need help (right )?now|scared to go home|someone is hurting|threatening me|being followed)/;
+// Resolve whose words to search: a named person, else everyone the viewer can ask (nearest generation first).
+function resolveTarget(q, viewer) {
+  var t = ' ' + (q || '').toLowerCase().replace(/[^a-z' ]/g, ' ') + ' ';
+  var pairs = [];
+  Object.keys(ALIASES[viewer]).forEach(function (k) { ALIASES[viewer][k].forEach(function (a) { pairs.push([a, k]); }); });
+  pairs.sort(function (x, y) { return y[0].length - x[0].length; });
+  for (var i = 0; i < pairs.length; i++) if (t.indexOf(' ' + pairs[i][0] + ' ') >= 0) return pairs[i][1];
+  var list = ANCESTORS[viewer];
+  for (var j = 0; j < list.length; j++) if (route(q, list[j]) !== 'none') return list[j];
+  return 'family';
+}
+function fullTextOf(t) {
+  if (t.corpus === 'care' || t.corpus === 'urgent') return '';
+  var a = (ANSWERS[t.corpus] || {})[t.kind];
+  if (!a) return (t.corpus === 'family' ? 'Your family’s entries' : CORPORA[t.corpus].pronounNoun) + " don't cover that question yet.";
+  var src = SOURCES[a.src];
+  return '“' + (src.audio ? LINES.filter(function (l) { return l.t >= a.range[0] && l.t < a.range[1]; }).map(function (l) { return l.text; }).join(' ') : src.body) + '”';
+}
+function turn(id, q, corpus, status) { return { id: id, q: q, corpus: corpus, kind: corpus === 'family' ? 'none' : route(q, corpus), status: status || 'done', promptSent: false, contributed: false }; }
+var Q_MAIN = Q('main', 'Dad');
+var INITIAL = {
+  role: 'giver', respondsTo: null, invRel: 'dad', invName: '', invPhone: '', invMinor: false, invited: [], invErr: '', famCopied: false, settingsView: 'main', delStep: 1, delChoice: 'keep', delScheduled: false, stewardSet: false, settings: false, themePref: 'system', toast: '', toastT: 0, dykWeekly: false, promptNotif: true, keepOut: false, me: 'gd', tab: 'leave', paused: false, askVoice: false, avT: 0, attachOpen: false, moreOpen: false, menuOpen: false, inviteNote: false, g: 'capture', fmt: 'voice', promptSkipped: false, chosenPrompt: null, crumbText: '',
+  rec: 0, recording: false, title: 'When the shop closed', saved: false,
+  stage: 0, stageT: 0, dark: true, playing: false, pos: 0,
+  viewer: 'son', asking: null,
+  r: 'home', turns: [], nextId: 1, searchT: 0, q: Q_MAIN,
+  srcKey: 'shop', range: [14, 34], addCtx: null, addFrom: 'home', addFmt: 'text',
+  addText: 'When I left my first job, I did what Dad did. I called one person first.', myCount: 3, dykIdx: 0, suggested: []
+};
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = Object.assign({}, INITIAL); }
+  componentDidMount() { var self = this; this._iv = setInterval(function () { self.tick(); }, 250);
+    var start = { gd: 0, son: 2, grandson: 6 }[this.props.startAs];
+    if (start != null) { var w = this.renderVals().walk; if (w && w[start]) w[start].go(); }
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+  componentDidUpdate(pp, ps) {
+    if (this._thread && (ps.turns.length !== this.state.turns.length || ps.r !== this.state.r) && this.state.r === 'thread') {
+      var arts = this._thread.querySelectorAll('article');
+      var last = arts[arts.length - 1];
+      if (last) this._thread.scrollTop = Math.max(0, last.offsetTop - 8);
+    }
+  }
+  tick() {
+    var s = this.state, u = {}, any = false;
+    if (s.recording && !s.paused) {
+      var r = s.rec + 1; any = true;
+      if (r >= DUR) { u.rec = DUR; u.recording = false; u.paused = false; u.g = 'review'; u.pos = 0; u.playing = false; } else u.rec = r;
+    }
+    if (s.askVoice && !s.paused && s.avT < 40) { any = true; u.avT = s.avT + 1; }
+    if (s.toast) { any = true; if (s.toastT >= 16) { u.toast = ''; u.toastT = 0; } else u.toastT = s.toastT + 1; }
+    if (s.g === 'saved' && s.stage < 4) {
+      any = true; var c = s.stageT + 1;
+      if (c >= 5) { u.stage = s.stage + 1; u.stageT = 0; } else u.stageT = c;
+    }
+    if (s.playing) {
+      any = true; var p = s.pos + 0.25;
+      if (p >= DUR) { u.pos = DUR; u.playing = false; } else u.pos = p;
+    }
+    var searching = s.turns.some(function (t) { return t.status === 'searching'; });
+    if (searching) {
+      any = true; var k = s.searchT + 1;
+      if (k >= 5) { u.searchT = 0; u.turns = s.turns.map(function (t) { return t.status === 'searching' ? Object.assign({}, t, { status: 'done' }) : t; }); }
+      else u.searchT = k;
+    }
+    var streaming = s.turns.some(function (t) { return t.status === 'streaming'; });
+    if (streaming && !u.turns) {
+      any = true;
+      u.turns = s.turns.map(function (t) {
+        if (t.status !== 'streaming') return t;
+        var n = (t.streamN || 0) + 18, full = fullTextOf(t).length;
+        return n >= full ? Object.assign({}, t, { status: 'done', streamN: full }) : Object.assign({}, t, { streamN: n });
+      });
+    }
+    if (any) this.setState(u);
+  }
+  patchTurn(id, o) { this.setState({ turns: this.state.turns.map(function (t) { return t.id === id ? Object.assign({}, t, o) : t; }) }); }
+
+  renderVals() {
+    var self = this, s = this.state, set = function (o) { return function () { self.setState(o); }; };
+    var sysDark = (function () { try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return true; } })();
+    var dark = (s.themePref || 'system') === 'system' ? sysDark : s.themePref === 'dark';
+    var bg = dark ? '#0D0D0D' : '#F7F5F2', fg = dark ? '#F7F5F2' : '#0D0D0D';
+    var muted = dark ? '#A29E98' : '#625F5A';
+    var fg2 = dark ? '#CFCBC5' : '#3A3835';
+    var line = dark ? 'rgba(247,245,242,0.14)' : 'rgba(13,13,13,0.12)';
+    var surface = dark ? '#1A1A1A' : '#EFECE7';
+    var chip = dark ? '#1A1A1A' : '#FFFFFF', chip2 = dark ? '#2A2928' : '#EFECE7', sheet = dark ? '#171717' : '#FFFFFF';
+    var voicebg = dark ? 'linear-gradient(180deg, #0D0D0D 50%, #2B1A12 100%)' : 'linear-gradient(180deg, #F7F5F2 50%, #F1DCCF 100%)';
+    var themeVars = '--bg: ' + bg + '; --fg: ' + fg + '; --muted: ' + muted + '; --fg2: ' + fg2 + '; --line: ' + line + '; --surface: ' + surface + '; --chip: ' + chip + '; --chip2: ' + chip2 + '; --sheet: ' + sheet + '; --card: ' + (dark ? '#262524' : '#FFFFFF') + '; --tray: ' + (dark ? '#191919' : '#EFECE7') + '; --voicebg: ' + voicebg + '; --danger: ' + (dark ? '#E0896A' : '#A4532F') + '; --ondanger: ' + (dark ? '#0D0D0D' : '#FFFFFF') + '; ';
+    var isGiver = s.tab === 'leave';
+    var me = s.me, tab = s.tab, myCorpus = me === 'gd' ? 'gd' : 'son';
+    var giverSug = (s.suggested || []).filter(function (x) { return x.corpus === myCorpus || (x.corpus === 'family' && ANCESTORS[x.from].indexOf(myCorpus) >= 0); }).slice(-1)[0];
+    var sugTag = giverSug ? ((giverSug.from === 'grandson' && myCorpus === 'gd') ? 'Your grandson wondered' : 'Your son wondered') : '';
+
+    var fmtStyle = function (on) {
+      return 'min-height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500; ' +
+        (on ? 'background: var(--fg); color: var(--bg)' : 'color: var(--fg2)');
+    };
+    var pillStyle = function (on) {
+      return 'min-height: 48px; border-radius: 999px; text-align: center; font-size: 14px; font-weight: 600; ' +
+        (on ? 'background: var(--fg); color: var(--bg); border: 1px solid var(--fg)' : 'background: transparent; color: var(--fg); border: 1px solid var(--line)');
+    };
+    var fmtLabels = { voice: 'Voice', text: 'Text', video: 'Video', photo: 'Photo' };
+
+    var bars = [];
+    for (var i = 0; i < 28; i++) {
+      var h = s.recording ? Math.round(8 + Math.abs(Math.sin(s.rec * 0.9 + i * 0.7)) * (20 + (i % 5) * 8)) : 6;
+      bars.push({ style: 'width: 6px; border-radius: 3px; background: ' + (i % 7 === 3 ? '#C4714A' : 'var(--fg)') + '; height: ' + h + 'px; display: block; transition: height 200ms' });
+    }
+    var liveLines = LINES.filter(function (l) { return l.t <= s.rec; }).slice(-3);
+
+    var stepDefs = ['Original saved', 'Transcribed', 'Tagged', 'Indexed for questions'];
+    var steps = stepDefs.map(function (label, idx) {
+      var done = idx === 0 || s.stage > idx, active = !done && s.stage === idx;
+      return {
+        label: label, status: done ? 'Done' : (active ? 'In progress' : 'Queued'),
+        dotStyle: 'width: 10px; height: 10px; border-radius: 99px; display: block; ' +
+          (done ? 'background: var(--fg)' : active ? 'background: #C4714A' : 'border: 1.5px solid var(--muted)')
+      };
+    });
+
+
+    // ---- Receiver ----
+    var viewer = s.me === 'grandson' ? 'grandson' : 'son', asking = s.asking;
+    var chosen = !!asking && !!CORPORA[asking];
+    var askLabel = chosen ? labelOf(asking, viewer) : '', corp = chosen ? CORPORA[asking] : { count: 0, noun: 'entries' };
+    var ask = function (text, who) {
+      var q = (typeof text === 'string' ? text : s.q || '').trim(); if (!q) return;
+      var lq = q.toLowerCase();
+      var safety = CRISIS.test(lq) ? 'care' : URGENT.test(lq) ? 'urgent' : null;
+      if (safety) {
+        var ct = { id: s.nextId, q: q, corpus: safety, kind: safety, status: 'done', promptSent: false, contributed: false };
+        self.setState({ turns: s.turns.concat([ct]), nextId: s.nextId + 1, r: 'thread', q: '', playing: false, listening: false });
+        return;
+      }
+      var target = who || resolveTarget(q, viewer);
+      var t = turn(s.nextId, q, target, 'searching');
+      self.setState({ turns: s.turns.concat([t]), nextId: s.nextId + 1, searchT: 0, r: 'thread', q: '', playing: false, asking: target, listening: false });
+    };
+    var turns = s.turns.map(function (t, idx) {
+      var a = (ANSWERS[t.corpus] || {})[t.kind];
+      var src = a ? SOURCES[a.src] : null;
+      var done = t.status === 'done', streamingT = t.status === 'streaming';
+      var full = fullTextOf(t);
+      var isCrisis = t.corpus === 'care', isUrgent = t.corpus === 'urgent', isCare = isCrisis || isUrgent;
+      var famCount = ANCESTORS[viewer].reduce(function (n, k) { return n + CORPORA[k].count; }, 0);
+      var isFam = t.corpus === 'family';
+      var c = (isFam || isCare) ? { count: famCount, noun: 'entries' } : CORPORA[t.corpus], L = (isFam || isCare) ? 'your family' : labelOf(t.corpus, viewer);
+      return {
+        q: t.q,
+        wrapStyle: 'display: flex; flex-direction: column; gap: 18px; padding: 28px 0 8px' + (idx > 0 ? '; border-top: 2px solid var(--fg); margin-top: 24px' : ''),
+        searching: t.status === 'searching',
+        showBody: !isCare && (done || streamingT),
+        streamed: done ? full : full.slice(0, t.streamN || 0),
+        statusLine: t.status === 'searching' ? 'Searching your family’s ' + famCount + ' entries…' : (a ? 'Found a passage from ' + L + ' in “' + src.title + '”' : (isFam ? 'Searched your family’s ' + famCount + ' entries' : 'Searched ' + L + '’s ' + c.count + ' ' + c.noun) + ' · no passage found'),
+        suggestLabel: isFam ? 'Suggest this as a prompt for your family' : 'Suggest as a prompt for ' + L,
+        suggestedLine: isFam ? 'Suggested. It appears as an optional prompt for the people you can ask.' : 'Suggested. It appears as an optional prompt on ' + L + '’s capture screen.',
+        dotStyle: 'width: 8px; height: 8px; border-radius: 99px; display: block; flex-shrink: 0; background: ' + (t.status === 'searching' ? '#C4714A' : 'var(--muted)'),
+        chipLabel: src ? src.title + ' · ' + (a.range ? mmss(a.range[0]) + '–' + mmss(a.range[1]) : 'written') : '',
+        noneExplain: 'The agent only answers from what ' + L + ' recorded. It won’t guess or fill the gap.',
+        barStyle: 'height: 100%; background: #C4714A; width: ' + Math.min(100, (s.searchT + 1) * 20) + '%; transition: width 250ms',
+        answered: !isCare && (done || streamingT) && !!a, nosource: !isCare && (done || streamingT) && !a, done: done && !isCare,
+        answer: a ? a.answer : '',
+        quote: a ? '“' + (src.audio ? LINES.filter(function (l) { return l.t >= a.range[0] && l.t < a.range[1]; }).map(function (l) { return l.text; }).join(' ') : src.body) + '”' : '',
+        isCare: isCare, isCrisis: isCrisis, isUrgent: isUrgent, notCare: !isCare, showStatus: !isCare && !(done && !!a),
+        isTextQuote: !!(a && !src.audio),
+        sourceLine: a ? labelOf(src.corpus, viewer) + ' · “' + src.title + '” · ' + (src.audio ? 'recorded' : 'written') + (ageAt(src.corpus) ? ' at ' + ageAt(src.corpus) : '') + (a.range ? ' · ' + mmss(a.range[0]) + '–' + mmss(a.range[1]) : '') : '',
+        sourceAria: a ? (src.audio ? 'Play ' : 'Open ') + labelOf(src.corpus, viewer) + '’s ' + (src.audio ? 'recording' : 'entry') + ', ' + src.title : '',
+        openSourcePlay: function () { if (!a) return; self.setState({ r: 'source', srcKey: a.src, range: a.range || [0, 0], pos: a.range ? a.range[0] : 0, playing: !!(src.audio && a.range) }); }, 
+        hasContext: !!(a && a.context), context: a ? a.context : '',
+        wordsLabel: a ? 'In ' + labelOf(t.corpus, viewer) + '’s words · ' + (src.audio ? 'recorded' : 'written') + (ageAt(src.corpus) ? ' at ' + ageAt(src.corpus) : '') : '',
+        isAudioQuote: !!(a && src.audio),
+        playLabel: a && a.range ? 'Play ' + mmss(a.range[0]) + '–' + mmss(a.range[1]) : '',
+        playAria: a && a.range ? 'Play ' + labelOf(t.corpus, viewer) + ' saying this, from ' + mmss(a.range[0]) : '',
+        playQuote: function () { if (a && a.range) self.setState({ r: 'source', srcKey: a.src, range: a.range, pos: a.range[0], playing: true }); },
+        fromLine: src ? 'From “' + src.title + ',” ' + (src.audio ? 'recorded' : 'written') + ' by ' + labelOf(src.corpus, viewer) + (ageAt(src.corpus) ? ' at ' + ageAt(src.corpus) : '') + ' · Nov 24, 2026' : '',
+        srcTitle: src ? src.title : '',
+        srcAria: src ? 'Source 1: ' + src.title : '',
+        srcMeta: src ? labelOf(src.corpus, viewer) + ' · ' + src.format + ' · Nov 24, 2026' + (a.range ? ' · ' + mmss(a.range[0]) + '–' + mmss(a.range[1]) : ' · whole entry') : '',
+        noneLine: 'Sources · none in ' + c.count + ' ' + c.noun,
+        noneAnswer: c.pronounNoun + " don't cover that question yet.",
+        openSource: function () { if (a) self.setState({ r: 'source', srcKey: a.src, range: a.range || [0, 0], pos: a.range ? a.range[0] : 0, playing: false }); },
+        promptSent: t.promptSent, promptNotSent: !t.promptSent,
+        sendPrompt: function () { self.setState({ turns: s.turns.map(function (x) { return x.id === t.id ? Object.assign({}, x, { promptSent: true }) : x; }), suggested: (s.suggested || []).concat([{ q: t.q, corpus: t.corpus, from: viewer }]) }); },
+        contributed: t.contributed, notContributed: !t.contributed, canAddOwn: !t.contributed && viewer === 'son',
+        addOwn: function () { self.setState({ tab: 'leave', g: 'capture', chosenPrompt: null, respondsTo: { id: t.id, label: (src ? labelOf(src.corpus, viewer) + '’s “' + src.title + '”' : 'this answer') } }); },
+        hasRelated: done && !!a && a.related.length > 0,
+        related: (a ? a.related : []).map(function (k) { return Q(k, L); })
+          .filter(function (rq) { return !s.turns.some(function (x) { return x.q === rq; }); })
+          .map(function (rq) { return { text: rq, pick: function () { ask(rq, t.corpus); } }; })
+      };
+    });
+
+    var pct = Math.min(100, (s.pos / DUR) * 100);
+    var activeIdx = -1;
+    LINES.forEach(function (l, idx) { if (s.pos >= l.t) activeIdx = idx; });
+    var srcLines = LINES.map(function (l, idx) {
+      var cite = l.t >= s.range[0] && l.t < s.range[1];
+      var active = (s.playing || s.pos > 0) && idx === activeIdx;
+      return {
+        ts: mmss(l.t), text: l.text,
+        seek: function () { self.setState({ pos: l.t, playing: true }); },
+        rowStyle: 'display: flex; gap: 14px; align-items: flex-start; width: 100%; min-height: 44px; padding: 10px; border-radius: 8px; background: ' +
+          (cite ? (dark ? 'rgba(196,113,74,0.22)' : 'rgba(196,113,74,0.18)') : 'transparent') + (active ? '; box-shadow: inset 0 0 0 1.5px var(--fg)' : ''),
+        tsStyle: 'font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; width: 36px; flex-shrink: 0; padding-top: 3px; color: ' + (cite ? 'var(--fg)' : 'var(--muted)'),
+        textStyle: 'font-size: 16px; line-height: 1.5; color: ' + (cite ? 'var(--fg)' : 'var(--muted)') + '; font-weight: ' + (cite ? '500' : '400')
+      };
+    });
+    var src = SOURCES[s.srcKey], srcBy = labelOf(src.corpus, viewer);
+    var parent = src.parent ? SOURCES[src.parent] : null;
+
+    var ctxA = s.addCtx ? (ANSWERS[s.addCtx.corpus] || {})[s.addCtx.kind] : null;
+    var ctxSrc = ctxA ? SOURCES[ctxA.src] : null;
+
+    var dykPool = DYK.filter(function (d) { return ANCESTORS[viewer].indexOf(SOURCES[d.src].corpus) >= 0; });
+    var dykItem = dykPool.length ? dykPool[s.dykIdx % dykPool.length] : null;
+    var dyk = null;
+    if (dykItem) {
+      var ds = SOURCES[dykItem.src];
+      dyk = { src: dykItem.src, range: dykItem.range, audio: ds.audio, title: ds.title, by: labelOf(ds.corpus, viewer),
+        quote: '“' + (ds.audio ? LINES.filter(function (l) { return l.t >= dykItem.range[0] && l.t < dykItem.range[1]; }).map(function (l) { return l.text; }).join(' ') : ds.body) + '”' };
+    }
+    var pickAncestor = function (c) { return function () { self.setState({ asking: c, r: 'home', turns: [], nextId: 1, q: '', pickerOpen: false }); }; };
+    var ancestors = ANCESTORS[viewer].map(function (c) {
+      var on = c === asking;
+      return {
+        label: labelOf(c, viewer), sub: SUBS[viewer][c] + ' · ' + CORPORA[c].count + ' ' + CORPORA[c].noun, on: on, pick: pickAncestor(c),
+        style: 'min-height: 68px; padding: 10px 14px; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; ' +
+          (on ? 'background: var(--fg); color: var(--bg); border: 1px solid var(--fg)' : 'background: transparent; color: var(--fg); border: 1px solid var(--line)')
+      };
+    });
+    var ancestorGroups = [];
+    ancestors.forEach(function (a, i) {
+      var t = GENERATION[viewer][ANCESTORS[viewer][i]];
+      var g = ancestorGroups.filter(function (x) { return x.title === t; })[0];
+      if (!g) { g = { title: t, people: [] }; ancestorGroups.push(g); }
+      g.people.push(a);
+    });
+    var setViewer = function (v) {
+      return function () { self.setState({ role: 'receiver', viewer: v, asking: null, r: 'home', turns: [], nextId: 1, q: '', myCount: v === 'son' ? 3 : 1, playing: false, recording: false }); };
+    };
+
+    // ---- Preview walkthrough ----
+    var mainDone = turn(1, Q_MAIN, 'gd'), noneDone = turn(2, Q('none', 'Dad'), 'gd');
+    var go = function (o) { return function () { self.setState(Object.assign({ demoOpen: false, playing: false, recording: false, settings: false, menuOpen: false, moreOpen: false, toast: '' }, o)); }; };
+    var son = { me: 'son', tab: 'ask', viewer: 'son', asking: 'gd', myCount: 3, askVoice: false, menuOpen: false, moreOpen: false };
+    var last = s.turns[s.turns.length - 1];
+    var curStep = isGiver ? (s.respondsTo ? 6 : s.g === 'saved' ? 2 : 1)
+      : viewer === 'grandson' ? 7
+      : s.r === 'add' ? 6 : s.r === 'source' ? 4 : (s.r === 'thread' && last && last.kind === 'none' ? 5 : 3);
+    var walkDefs = [
+      { n: '1', label: 'Leave a breadcrumb', role: 'Robert, 75 · voice, review, save', o: { me: 'gd', tab: 'leave', g: 'capture', rec: 0, paused: false, menuOpen: false, moreOpen: false } },
+      { n: '2', label: 'Open a saved breadcrumb', role: 'Robert · from the menu', o: { me: 'gd', tab: 'leave', g: 'saved', saved: true, stage: 4, stageT: 0, title: 'When the shop closed' } },
+      { n: '3', label: 'Ask', role: 'Marcus, 44 · just ask', o: Object.assign({}, son, { asking: null, r: 'home', turns: [], nextId: 1, q: '' }) },
+      { n: '4', label: 'Trace the answer', role: 'Source [1] with playback', o: Object.assign({}, son, { r: 'source', turns: [mainDone], nextId: 2, srcKey: 'shop', range: [14, 34], pos: 14 }) },
+      { n: '5', label: 'No source', role: 'Insufficient evidence', o: Object.assign({}, son, { r: 'thread', turns: [mainDone, noneDone], nextId: 3, q: '' }) },
+      { n: '6', label: 'Add your own breadcrumb', role: 'Marcus answers on Leave, linked', o: Object.assign({}, son, { r: 'thread', turns: [mainDone], nextId: 2, tab: 'leave', g: 'capture', respondsTo: { id: 1, label: 'Dad’s “When the shop closed”' } }) },
+      { n: '7', label: 'Eli asks his granddad', role: 'Eli, 12 · asks by typing', o: { me: 'grandson', tab: 'ask', viewer: 'grandson', asking: 'gd', r: 'home', turns: [], nextId: 1, q: Q('money', 'Granddad'), myCount: 1, askVoice: false } }
+    ];
+    var walk = walkDefs.map(function (w, idx) {
+      var on = curStep === idx + 1;
+      return {
+        n: w.n, label: w.label, role: w.role, go: go(w.o),
+        sheetStyle: 'display: flex; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px 10px; border-radius: 14px; text-align: left; ' + (on ? 'background: var(--chip2)' : 'background: transparent'),
+        style: 'display: flex; gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 4px 12px; border-radius: 10px; ' +
+          (on ? 'background: #F7F5F2; box-shadow: inset 0 0 0 1px #0D0D0D' : 'background: transparent')
+      };
+    });
+    var setMe = function (v) {
+      return function () { self.setState({ me: v, tab: v === 'gd' ? 'leave' : 'ask', viewer: v === 'grandson' ? 'grandson' : 'son', asking: null, r: 'home', turns: [], nextId: 1, q: '', myCount: v === 'son' ? 3 : 1, playing: false, recording: false, g: 'capture', askVoice: false, paused: false, menuOpen: false, moreOpen: false, attachOpen: false, crumbText: '', chosenPrompt: null, settings: false, toast: '', settingsView: 'main', delStep: 1, delScheduled: false, stewardSet: false }); };
+    };
+    var meStyle = function (on) {
+      return 'min-height: 40px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 600; ' + (on ? 'background: #0D0D0D; color: #F7F5F2' : 'background: transparent; color: #0D0D0D');
+    };
+    var roleStyle = function (on) {
+      return 'min-height: 40px; border-radius: 999px; text-align: center; font-size: 14px; font-weight: 600; ' +
+        (on ? 'background: #0D0D0D; color: #F7F5F2' : 'background: transparent; color: #0D0D0D');
+    };
+    // ---- Shell (top bar, composer, tabs, voice) ----
+    var NAMES = { gd: 'Robert', son: 'Marcus', grandson: 'Eli' };
+    var TABS = { gd: ['leave', 'family'], son: ['ask', 'leave', 'family'], grandson: ['ask', 'family'] };
+    var TAB_LABEL = { ask: 'Ask', leave: 'Leave', family: 'Family' };
+    var TAB_LONG = { ask: 'Ask your family', leave: 'Leave a breadcrumb', family: 'Family' };
+    var isLeaveHome = tab === 'leave' && s.g === 'capture';
+    var isAskHome = tab === 'ask' && s.r === 'home';
+    var isAskThread = tab === 'ask' && s.r === 'thread';
+    var showTabs = isLeaveHome || isAskHome || tab === 'family';
+    var canVoiceAsk = me === 'son';
+    var composerValue = tab === 'leave' ? (s.crumbText || '') : (s.q || '');
+    var hasText = composerValue.trim().length > 0;
+    var primaryIsVoice = !hasText && (tab === 'leave' || canVoiceAsk);
+    var noop = function () {};
+    var finishSave = function (extra) {
+      var u = Object.assign({ g: 'capture', rec: 0, playing: false, saved: true, toast: s.respondsTo ? 'Saved and linked to ' + s.respondsTo.label + '. Your children can ask about it in a minute.' : 'Saved. Your family can ask about this in a minute.', toastT: 0, respondsTo: null, myCount: me === 'son' ? s.myCount + 1 : s.myCount }, extra || {});
+      if (s.ladderPick) { var ld = Object.assign({}, s.ladderDone || {}); ld[s.ladderPick.vid + ':' + s.ladderPick.rung] = true; u.ladderDone = ld; u.ladderPick = null; u.toast = 'Saved to “' + s.ladderPick.title + '”. Your family can ask about this in a minute.'; }
+      if (s.respondsTo) u.turns = s.turns.map(function (x) { return x.id === s.respondsTo.id ? Object.assign({}, x, { contributed: true }) : x; });
+      self.setState(u);
+    };
+    var leaveSave = function () {
+      var t = (s.crumbText || '').trim(); if (!t) return; var w = t.split(/\s+/);
+      finishSave({ crumbText: '', chosenPrompt: null });
+    };
+    var startVoiceLeave = function () { self.setState({ g: 'recording', recording: true, rec: 0, paused: false, fmtNote: false }); };
+    var startVoiceAsk = function () { self.setState({ askVoice: true, avT: 0, paused: false }); };
+    var primaryAction = tab === 'leave' ? (hasText ? leaveSave : startVoiceLeave) : (hasText ? function () { ask(); } : (canVoiceAsk ? startVoiceAsk : noop));
+    var askVoiceQ = Q((STARTERS.son.gd || ['faith'])[0], 'Dad');
+    var avWords = askVoiceQ.split(' ');
+    var avShown = avWords.slice(0, Math.min(avWords.length, Math.floor(s.avT / 1.5))).join(' ');
+    var isLeaveVoice = tab === 'leave';
+    var voicePhase = isLeaveVoice ? s.rec : s.avT;
+    var amp = s.paused ? 0.9 : 1 + 0.05 * Math.sin(voicePhase * 1.7) + 0.03 * Math.sin(voicePhase * 0.6);
+    var lastLine = LINES.filter(function (l) { return l.t <= s.rec; }).slice(-1)[0];
+    var tabList = TABS[me].map(function (k) {
+      var on = k === tab;
+      return {
+        label: TAB_LABEL[k], longLabel: TAB_LONG[k], isAsk: k === 'ask', isLeave: k === 'leave', isFamily: k === 'family',
+        current: on ? 'page' : 'false',
+        go: function () { self.setState({ tab: k, moreOpen: false }); },
+        goClose: function () { self.setState({ tab: k, menuOpen: false }); },
+        style: 'min-height: 58px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; ' +
+          (on ? 'background: var(--chip2); color: var(--fg)' : 'color: var(--muted)')
+      };
+    });
+    var mc = s.myCount;
+    var FAMILY = {
+      gd: [
+        { title: 'You and your wife', rows: [['Robert', 'You', '14 recordings · leaves breadcrumbs'], ['Evelyn', 'Wife', '6 entries']] },
+        { title: 'Your children', rows: [['Marcus', 'Son', '4 entries · asks you and leaves his own'], ['Dana', 'Daughter-in-law', '9 entries']] },
+        { title: 'Your grandchildren', rows: [['Eli', 'Grandson, 12', 'Can ask · records from 18'], ['Maya', 'Granddaughter, 9', 'Not connected yet']] }
+      ],
+      son: [
+        { title: 'Your parents', rows: [['Robert', 'Dad', '14 recordings'], ['Evelyn', 'Mom', '6 entries']] },
+        { title: 'You and your wife', rows: [['Marcus', 'You', mc + ' entries for your children'], ['Dana', 'Wife', '9 entries']] },
+        { title: 'Your children', rows: [['Eli', 'Son, 12', 'Can ask · records from 18'], ['Maya', 'Daughter, 9', 'Not connected yet · connect her phone when you’re ready']] }
+      ],
+      grandson: [
+        { title: 'Your grandparents', rows: [['Robert', 'Granddad', '14 recordings'], ['Evelyn', 'Grandma', '6 entries']] },
+        { title: 'Your parents', rows: [['Marcus', 'Dad', '4 entries'], ['Dana', 'Mom', '9 entries']] },
+        { title: 'You', rows: [['Eli', 'You', 'You can ask now. You can leave breadcrumbs when you turn 18.'], ['Maya', 'Sister, 9', 'Not connected yet']] }
+      ]
+    };
+    var topBack = tab === 'leave'
+      ? (s.g === 'review' ? function () { self.setState({ g: 'capture', recording: false, rec: 0, playing: false }); } : function () { self.setState({ g: 'capture', rec: 0 }); })
+      : (s.r === 'thread' ? function () { self.setState({ r: 'home', turns: [], nextId: 1, q: '', asking: null }); }
+        : s.r === 'source' ? function () { self.setState({ r: s.turns.length ? 'thread' : 'home', playing: false }); }
+        : function () { self.setState({ r: s.addFrom }); });
+
+    // ---- Menu, three dots, Settings (moderate: ChatGPT / Claude pattern) ----
+    var inSettings = !!s.settings;
+    var effTabs = showTabs && !inSettings;
+    var danger = dark ? '#E0896A' : '#A4532F';
+    var say = function (msg) { return function () { self.setState({ toast: msg, toastT: 0, moreOpen: false }); }; };
+    var lastTurn = s.turns[s.turns.length - 1];
+    var lastNone = lastTurn && lastTurn.corpus !== 'care' && lastTurn.corpus !== 'urgent' && lastTurn.status === 'done' && !(ANSWERS[lastTurn.corpus] || {})[lastTurn.kind] && !lastTurn.promptSent;
+    var items = [];
+    if (!inSettings) {
+      if (tab === 'ask' && s.r === 'thread') {
+        items.push({ label: 'Delete this conversation', danger: true, act: function () { self.setState({ r: 'home', turns: [], nextId: 1, q: '', asking: null, moreOpen: false, toast: 'Conversation deleted.', toastT: 0 }); } });
+      }
+      if (tab === 'leave' && s.g === 'capture' && ((s.crumbText || '').trim() || s.chosenPrompt)) items.push({ label: 'Discard what you’ve started', danger: true, act: function () { self.setState({ crumbText: '', chosenPrompt: null, moreOpen: false }); } });
+      if (tab === 'leave' && s.g === 'review') items.push({ label: 'Discard this recording', danger: true, act: function () { self.setState({ g: 'capture', rec: 0, playing: false, moreOpen: false, toast: 'Recording discarded. Nothing was saved.', toastT: 0 }); } });
+      if (tab === 'leave' && s.g === 'saved') {
+        items.push({ label: s.keepOut ? 'Show in “Did you know”' : 'Keep out of “Did you know”', act: function () { self.setState({ keepOut: !s.keepOut, moreOpen: false, toast: s.keepOut ? 'This entry can appear in “Did you know” again.' : 'This entry won’t appear in “Did you know.” Family can still ask about it.', toastT: 0 }); } });
+        items.push({ label: 'Fix the transcript', act: say('Edit the words on the transcript. The original recording never changes.') });
+      }
+      if (tab === 'family' && me !== 'grandson') {
+      }
+    }
+    var showNewEff = !inSettings && tab !== 'family' && !(tab === 'leave' && s.g !== 'capture') && !(tab === 'ask' && (s.r === 'source' || s.r === 'add'));
+    var histKind = tab === 'leave' ? 'leave' : tab === 'ask' ? 'ask' : (TABS[me].indexOf('ask') >= 0 ? 'ask' : 'leave');
+    var PAST_Q = { son: [['Dad, what did you learn about starting over?', 'Yesterday'], ['Mom, why did you always set an extra plate?', 'Nov 20']], grandson: [['Granddad, what did you do when money got tight?', 'Yesterday']] };
+    var ENTRIES = { gd: [['When the shop closed', 'Voice · 0:42 · Nov 24'], ['Keeping faith', 'Text · Nov 18'], ['Starting over at 40', 'Voice · 6:12 · Nov 9'], ['The house on Simpson Road', 'Voice · 4:05 · Oct 30']],
+      son: [['First job', 'Text · Nov 22'], ['The day Eli was born', 'Voice · 3:40 · Nov 2'], ['What Dad taught me about money', 'Voice · 2:15 · Oct 21']] };
+    var openPast = function (q) { return function () { self.setState({ menuOpen: false, settings: false, tab: 'ask', r: 'thread', turns: [turn(1, q, resolveTarget(q, viewer), 'done')], nextId: 2, q: '' }); }; };
+    var history = histKind === 'ask'
+      ? (s.turns.length ? [{ text: s.turns[0].q, sub: 'Now', hasSub: true, open: function () { self.setState({ menuOpen: false, settings: false, tab: 'ask', r: 'thread' }); } }] : [])
+          .concat((PAST_Q[viewer] || []).filter(function (p) { return !s.turns.length || s.turns[0].q !== p[0]; }).map(function (p) { return { text: p[0], sub: p[1], hasSub: true, open: openPast(p[0]) }; }))
+      : (ENTRIES[myCorpus] || []).map(function (e) { return { text: e[0], sub: e[1], hasSub: true, open: function () { self.setState({ menuOpen: false, settings: false, tab: 'leave', g: 'saved', saved: true, title: e[0], stage: 4, stageT: 0 }); } }; });
+    var toggleRow = function (label, sub, on, key) {
+      return { label: label, sub: sub, hasSub: !!sub, isToggle: true, notToggle: false, on: on ? 'true' : 'false', hasValue: false, value: '',
+        act: function () { var o = {}; o[key] = !on; self.setState(o); },
+        labelStyle: 'font-size: 16px; color: var(--fg)',
+        trackStyle: 'width: 48px; height: 28px; border-radius: 999px; padding: 3px; flex-shrink: 0; display: flex; transition: background 200ms; ' + (on ? 'background: #C4714A; justify-content: flex-end' : 'background: var(--chip2); justify-content: flex-start'),
+        knobStyle: 'width: 22px; height: 22px; border-radius: 999px; display: block; background: ' + (on ? '#0D0D0D' : 'var(--muted)') };
+    };
+    var row = function (label, sub, value, act, isDanger) {
+      return { label: label, sub: sub || '', hasSub: !!sub, isToggle: false, notToggle: true, on: 'false', hasValue: !!value, value: value || '', act: act || noop,
+        labelStyle: 'font-size: 16px; color: ' + (isDanger ? danger : 'var(--fg)'), trackStyle: '', knobStyle: '' };
+    };
+    var adult = me !== 'grandson', canAsk = TABS[me].indexOf('ask') >= 0, canLeave = TABS[me].indexOf('leave') >= 0;
+    var notif = [];
+    if (canAsk) notif.push(toggleRow('Weekly “Did you know”', 'One passage a week from someone you can ask. Off unless you turn it on.', !!s.dykWeekly, 'dykWeekly'));
+    if (canLeave) notif.push(toggleRow('When family suggests a question', 'So you can answer it with a breadcrumb.', !!s.promptNotif, 'promptNotif'));
+    var PHONE = { gd: '•••• 2041', son: '•••• 7318', grandson: '•••• 5520' }[me];
+    var EMAIL = { gd: 'r•••@gmail.com', son: 'm•••@gmail.com', grandson: 'Dad’s email' }[me];
+    var signin = [
+      row('Two-step verification', 'New phones and recovery always need two proofs: a code we send you plus your security code.', 'On'),
+      row('Security code', 'Opens Breadcrumbs, and confirms it’s you on a new phone.', 'Change', say('Confirm with Face ID or your current code, then choose a new one.')),
+      row('Locks automatically', 'After 5 minutes away. Never while you’re recording.', '5 minutes'),
+      row('Phone number', 'A new phone sends a code here first.', PHONE, adult ? say('Confirm with Face ID or your code, then a code to your new number. We’ll email you about the change.') : noop),
+      row('Email', 'Used if you forget your security code or lose your number.', EMAIL, adult ? say('Confirm with Face ID or your code, then a code to your new email. We’ll text you about the change.') : noop),
+      self.props.phoneOnly ? { label: 'Sign out', isLink: true, href: 'SignUp.dc.html', notToggle: false, isToggle: false, labelStyle: 'font-size: 16px; color: var(--fg)' } : row('Sign out', '', '', say('In the app, this signs you out. Sign back in with your number.')),
+      row('Sign out on all devices', 'If you lose a phone.', '', say('Signed out everywhere. Sign back in with your number.'))
+    ];
+    var sections = [{ title: 'Sign-in', rows: signin }, { title: 'Notifications', rows: notif }];
+    if (adult) sections.push({ title: 'Your breadcrumbs', rows: [
+      row('Kept out of “Did you know”', '', s.keepOut ? '1 entry' : 'None'),
+      row('Who looks after your breadcrumbs', 'If something happens to you, they keep your breadcrumbs safe for the family.', me === 'gd' ? 'Marcus' : 'Not set', say('Choose one or two people. They can export and protect your breadcrumbs, never edit them.')),
+      row('Export everything', 'Recordings, transcripts and photos, in open formats.', '', say('We’ll email a download link within 24 hours.'))
+    ] });
+    sections.push({ title: 'Account', rows: [
+      adult ? row('Delete account', 'Your breadcrumbs stay with your family unless you choose otherwise. You’ll confirm twice.', '', noop, true)
+            : row('Delete account', 'Your parents manage this until you turn 18.', '', noop, true)
+    ] });
+
+    // ---- Risk fixes: request card, delete flow ----
+    var stewardName = me === 'gd' ? 'Marcus' : (s.stewardSet ? 'Dana' : '');
+    var entryN = me === 'gd' ? 14 : s.myCount;
+    var delOptDefs = [
+      ['keep', 'Keep them for my family', 'Recommended. Your family can still ask about them and hear your voice. No one can change them.' + (stewardName ? ' ' + stewardName + ' looks after them.' : '')],
+      ['erase', 'Delete them too', 'They’re permanently deleted when your account closes. Your family won’t be able to ask about them or hear them again.']
+    ];
+    var phoneOnly = !!self.props.phoneOnly;
+    var V = {
+      rootStyle: phoneOnly ? 'width: 390px; height: 844px; display: flex; font-family: Inter, system-ui, sans-serif; color: #0D0D0D; background: ' + bg
+        : 'width: 880px; height: 924px; padding: 40px; display: flex; gap: 40px; font-family: Inter, system-ui, sans-serif; color: #0D0D0D; background: #E9E6E1',
+      showControls: !phoneOnly,
+      showDemoBar: phoneOnly, demoOpen: phoneOnly && !!s.demoOpen,
+      demoLine: 'Walkthrough · ' + curStep + ' of 7 · ' + walkDefs[curStep - 1].label,
+      openDemo: function () { self.setState({ demoOpen: true, menuOpen: false, moreOpen: false }); }, closeDemo: function () { self.setState({ demoOpen: false }); },
+      phoneStyle: (phoneOnly ? 'width: 390px; height: 844px; flex-shrink: 0; overflow: hidden; ' : 'width: 390px; height: 844px; flex-shrink: 0; border-radius: 44px; overflow: hidden; border: 1px solid rgba(13,13,13,0.18); box-shadow: 0 24px 60px rgba(13,13,13,0.12); ') + themeVars + 'background: ' + bg + '; color: ' + fg + '; transition: background 250ms, color 250ms',
+      isGiver: isGiver, isReceiver: !isGiver,
+      corpusCount: s.saved ? 14 : 13,
+      gCapture: s.g === 'capture', gRecording: s.g === 'recording', gReview: s.g === 'review', gSaved: s.g === 'saved',
+      showPrompt: !!s.chosenPrompt, promptSkipped: !s.chosenPrompt,
+      promptEyebrow: giverSug ? 'Your ' + (giverSug.from === 'grandson' ? 'grandson' : 'son') + ' wondered · optional' : 'Prompt · optional',
+      promptText: s.chosenPrompt || '',
+      skipPrompt: set({ promptSkipped: true }), restorePrompt: set({ promptSkipped: false }),
+      isVoice: s.fmt === 'voice', notVoice: s.fmt !== 'voice', isText: s.fmt === 'text', isVideo: s.fmt === 'video', isPhoto: s.fmt === 'photo',
+      fmtLabel: fmtLabels[s.fmt],
+      fmtVoice: set({ fmt: 'voice', fmtNote: false }), fmtText: set({ fmt: 'text', fmtNote: false }), fmtVideo: set({ fmt: 'video', fmtNote: false }), fmtPhoto: set({ fmt: 'photo', fmtNote: false }),
+      todayLabel: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+      primaryLabel: s.fmt === 'text' ? 'Save breadcrumb' : s.fmt === 'voice' ? 'Start recording' : 'Continue',
+      primaryIsRecord: s.fmt === 'voice', primaryIsSend: s.fmt !== 'voice',
+      primaryAction: s.fmt === 'voice' ? function () { self.setState({ g: 'recording', recording: true, rec: 0 }); }
+        : s.fmt === 'text' ? function () { var t = (s.crumbText || '').trim(); if (!t) return; self.setState({ g: 'saved', saved: true, stage: 0, stageT: 0, title: t.split(/\s+/).slice(0, 5).join(' ') + (t.split(/\s+/).length > 5 ? '…' : ''), crumbText: '' }); }
+        : set({ fmtNote: true }),
+      crumbText: s.crumbText || '', onCrumbText: function (e) { self.setState({ crumbText: e.target.value, fmt: e.target.value ? 'text' : s.fmt, fmtNote: false }); },
+      capturePlaceholder: s.fmt === 'text' ? 'Write what you want to pass down' : 'Type, or tap the mic to record',
+      captureHint: s.fmt === 'voice' ? 'Voice · tap ● to record' : s.fmt === 'text' ? 'Text · tap ↑ to save' : fmtLabels[s.fmt],
+      hasChosenPrompt: !!s.chosenPrompt || !!s.respondsTo, chosenPromptLine: s.respondsTo ? 'Responding to ' + s.respondsTo.label : s.chosenPrompt ? 'Answering: ' + s.chosenPrompt : '',
+      clearPrompt: set({ chosenPrompt: null, respondsTo: null, ladderPick: null }),
+      promptRows: (giverSug ? [{ tag: sugTag, text: giverSug.q }] : [])
+        .concat([{ tag: '', text: 'Tell me about a time you had to start over.' }, { tag: '', text: 'When did your faith feel weakest, and what kept you going?' }, { tag: '', text: 'What’s something your children don’t know about you?' }])
+        .slice(0, 3).map(function (r) { return { tag: r.tag, hasTag: !!r.tag, text: r.text, pick: function () { self.setState({ chosenPrompt: r.text }); } }; }),
+      fmtNote: !!s.fmtNote,
+      fmtVoiceStyle: fmtStyle(s.fmt === 'voice'), fmtTextStyle: fmtStyle(s.fmt === 'text'), fmtVideoStyle: fmtStyle(s.fmt === 'video'), fmtPhotoStyle: fmtStyle(s.fmt === 'photo'),
+      startRec: set({ g: 'recording', recording: true, rec: 0 }),
+      stopRec: function () { self.setState({ recording: false, g: 'review', pos: 0, playing: false }); },
+      cancelRec: set({ recording: false, g: 'capture', rec: 0 }),
+      recTime: mmss(s.rec), bars: bars, liveLines: liveLines,
+      title: s.title,
+      onTitle: function (e) { self.setState({ title: e.target.value }); },
+      lines: LINES,
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? 'Pause' : 'Play',
+      togglePlay: function () { self.setState({ playing: !s.playing, pos: s.pos >= DUR ? 0 : s.pos }); },
+      posTime: mmss(s.pos),
+      progStyleLight: 'height: 100%; background: var(--fg); width: ' + pct + '%',
+      reRecord: set({ g: 'recording', recording: true, rec: 0, playing: false }),
+      saveEntry: function () { finishSave(); },
+      steps: steps, stageSummary: s.stage >= 4 ? 'Complete' : 'Simulated · ' + Math.max(1, s.stage) + ' of 4',
+      showTags: s.stage >= 3, indexed: s.stage >= 4,
+      tags: [{ label: 'Starting over' }, { label: 'Work' }, { label: 'Career change' }, { label: 'Family · sister' }],
+      backToCapture: set({ g: 'capture', rec: 0 }),
+
+      dark: dark, light: !dark, darkLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleDark: set({ dark: !dark }),
+      rHome: s.r === 'home', rThread: s.r === 'thread', rSource: s.r === 'source', rAdd: s.r === 'add',
+      inThread: s.r === 'thread',
+      askLabel: askLabel,
+      askingLine: 'Answers from your family’s own words',
+      homeHeadline: chosen ? 'Ask ' + askLabel + ' anything' : 'Who would you like to ask?',
+      homeSub: chosen ? 'Answers come only from ' + askLabel + '’s own words, with the recording to back them up.' : 'Every answer comes from that person’s own words.',
+      noOneChosen: !chosen,
+      homePlaceholder: 'Ask your family anything',
+      askingInline: chosen ? 'Asking ' + askLabel : 'Choose who to ask below',
+      peopleTabs: ANCESTORS[viewer].map(function (c) {
+        var on = c === asking;
+        return { label: labelOf(c, viewer), on: on, pick: on ? set({ asking: null }) : pickAncestor(c),
+          style: 'min-height: 40px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; ' + (on ? 'background: var(--fg); color: var(--bg)' : 'color: var(--fg2)') };
+      }),
+      suggestionRows: false
+        ? STARTERS[viewer][asking].map(function (k) { var t = Q(k, askLabel); return { text: t, hasWho: false, who: '', pick: function () { ask(t); } }; })
+        : (function () { var out = []; for (var round = 0; round < 3 && out.length < 3; round++) ANCESTORS[viewer].forEach(function (c) { var k = (STARTERS[viewer][c] || [])[round]; if (!k || out.length >= 3) return; var L = labelOf(c, viewer), q2 = Q(k, L); out.push({ text: q2, hasWho: true, who: L, pick: function () { ask(q2, c); } }); }); return out; })(),
+      canVoice: viewer === 'son', listening: !!s.listening,
+      micAria: s.listening ? 'Listening' : 'Ask by voice',
+      micStyle: 'width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; ' + (s.listening ? 'background: #C4714A; color: #0D0D0D' : 'color: var(--fg2)'),
+      mic: function () {
+        if (s.listening) { self.setState({ listening: false }); return; }
+        var c = ANCESTORS[viewer][0], k = (STARTERS[viewer][c] || [])[0];
+        self.setState({ listening: true, q: k ? Q(k, labelOf(c, viewer)) : '' });
+      },
+      peopleChips: ANCESTORS[viewer].map(function (c) { return { label: labelOf(c, viewer), pick: pickAncestor(c) }; }),
+      askingChip: chosen ? 'Asking ' + askLabel : 'Choose who to ask', pickerAria: chosen ? 'Asking ' + askLabel + '. Change who to ask' : 'Choose who to ask',
+      pickerOpen: !!s.pickerOpen, openPicker: set({ pickerOpen: true }), closePicker: set({ pickerOpen: false }),
+      searchingLine: 'Searching ' + askLabel + '’s ' + corp.count + ' ' + corp.noun + '…',
+      hasChoice: ANCESTORS[viewer].length > 1, ancestors: ancestors, ancestorGroups: ancestorGroups,
+      suggestLabel: 'Suggest as a prompt for ' + askLabel,
+      suggestedLine: 'Suggested. It appears as an optional prompt on ' + askLabel + '’s capture screen.',
+      showComposer: s.r === 'thread',
+      composerLabel: chosen ? 'Ask ' + askLabel : 'Your question',
+      composerPlaceholder: s.r === 'thread' ? 'Ask a follow-up' : chosen ? 'Ask ' + askLabel + ' anything' : 'Choose who to ask, then type',
+      newThread: set({ r: 'home', turns: [], nextId: 1, q: '', asking: null }),
+      starters: (chosen ? STARTERS[viewer][asking] : []).map(function (k) { var t = Q(k, askLabel); return { text: t, pick: function () { ask(t); } }; }),
+      myCount: s.myCount,
+      dykShow: !!dyk, dykQuote: dyk ? dyk.quote : '', dykAudio: !!(dyk && dyk.audio),
+      dykPlayLabel: dyk && dyk.range ? 'Play ' + mmss(dyk.range[0]) + '–' + mmss(dyk.range[1]) : '',
+      dykPlayAria: dyk ? 'Play ' + dyk.by + ' saying this' : '',
+      dykPlay: function () { if (dyk && dyk.range) self.setState({ r: 'source', srcKey: dyk.src, range: dyk.range, pos: dyk.range[0], playing: true }); },
+      dykOpen: function () { if (dyk) self.setState({ r: 'source', srcKey: dyk.src, range: dyk.range || [0, 0], pos: dyk.range ? dyk.range[0] : 0, playing: false }); },
+      dykFrom: dyk ? '— ' + dyk.by + (ageAt(SOURCES[dyk.src].corpus) ? ', at ' + ageAt(SOURCES[dyk.src].corpus) : '') + ' · “' + dyk.title + '” · Nov 24, 2026 · Open entry' : '',
+      dykNext: function () { self.setState({ dykIdx: s.dykIdx + 1 }); },
+      addFresh: set({ r: 'add', addCtx: null, addFrom: 'home', addFmt: 'text' }),
+      addFromComposer: set({ r: 'add', addCtx: null, addFrom: s.r, addFmt: 'text' }),
+      q: s.q,
+      onQ: function (e) { self.setState({ q: e.target.value }); },
+      onQKey: function (e) { if (e.key === 'Enter') ask(); },
+      ask: function () { ask(); },
+      turns: turns,
+      threadRef: function (el) { self._thread = el; },
+      backToThread: set({ r: 'thread', playing: false }),
+      srcIsAudio: src.audio, srcIsText: !src.audio,
+      srcEyebrow: src.audio ? 'Source 1 · Original recording' : 'Source 1 · Written breadcrumb',
+      srcTitle: src.title,
+      srcByline: src.audio ? 'Recorded by ' + srcBy + ' · Tuesday, Nov 24, 2026 · Voice · 0:42' : 'Written by ' + srcBy + ' · Tuesday, Nov 24, 2026 · Text',
+      srcBody: src.body || '',
+      hasParent: !!parent,
+      parentLine: parent ? labelOf(parent.corpus, viewer) + '’s recording “' + parent.title + '”' : '',
+      openParentSource: set({ srcKey: 'shop', range: [14, 34], pos: 14, playing: false }),
+      citedSpanStyle: 'position: absolute; top: 0; bottom: 0; left: ' + (s.range[0] / DUR * 100) + '%; width: ' + ((s.range[1] - s.range[0]) / DUR * 100) + '%; background: rgba(196,113,74,0.55)',
+      progStyle: 'position: absolute; top: 0; bottom: 0; left: 0; background: var(--fg); width: ' + pct + '%',
+      srcLines: srcLines,
+      addHeadline: s.addCtx ? (ctxA ? 'What have you learned about this yourself?' : 'Have you lived this one yourself?') : 'Add a breadcrumb',
+      hasAddContext: !!ctxSrc,
+      addCtxLine: ctxSrc ? labelOf(ctxSrc.corpus, viewer) + '’s ' + (ctxSrc.audio ? 'recording' : 'entry') + ' “' + ctxSrc.title + '”' : '',
+      chainBefore: (viewer === 'son' ? ['Dad'] : ['Granddad', 'Dad']).map(function (l) { return { label: l }; }),
+      addIsVoice: s.addFmt === 'voice', addIsText: s.addFmt === 'text',
+      addVoice: set({ addFmt: 'voice' }), addTextFmt: set({ addFmt: 'text' }),
+      addVoiceStyle: pillStyle(s.addFmt === 'voice'), addTextStyle: pillStyle(s.addFmt === 'text'),
+      addText: s.addText,
+      onAddText: function (e) { self.setState({ addText: e.target.value }); },
+      cancelAdd: set({ r: s.addFrom }),
+      saveMine: function () {
+        var u = { myCount: s.myCount + 1, r: s.addFrom };
+        if (s.addCtx) u.turns = s.turns.map(function (t) { return t.id === s.addCtx.id ? Object.assign({}, t, { contributed: true }) : t; });
+        self.setState(u);
+      },
+
+      toGiver: set({ role: 'giver', playing: false }),
+      toReceiver: set({ role: 'receiver', playing: false, recording: false }),
+      roleGiverStyle: roleStyle(isGiver), roleReceiverStyle: roleStyle(!isGiver),
+      isSon: viewer === 'son', isGrandson: viewer === 'grandson',
+      canContribute: viewer === 'son', isMinorViewer: viewer !== 'son',
+      toSon: setViewer('son'), toGrandson: setViewer('grandson'),
+      viewerSonStyle: roleStyle(viewer === 'son'), viewerGrandsonStyle: roleStyle(viewer === 'grandson'),
+      walk: walk,
+      reset: function () { self.setState(Object.assign({}, INITIAL)); },
+
+      // ---- Shell overrides ----
+      isGiver: tab === 'leave', isReceiver: tab === 'ask', isFamily: tab === 'family',
+      topIsMenu: showTabs, topIsBack: !showTabs, topBack: topBack,
+      topBackLabel: tab === 'ask' && s.r === 'thread' ? 'Back to Ask' : 'Back',
+      showNew: tab !== 'family',
+      newAction: tab === 'ask' ? function () { self.setState({ r: 'home', turns: [], nextId: 1, q: '', asking: null }); } : function () { self.setState({ crumbText: '', chosenPrompt: null, g: 'capture', fmtNote: false }); },
+      newLabel: tab === 'ask' ? 'New conversation' : 'Start a new breadcrumb',
+      moreOpen: !!s.moreOpen, toggleMore: function () { self.setState({ moreOpen: !s.moreOpen }); },
+      darkMenuLabel: dark ? 'Light mode' : 'Dark mode',
+      toggleDark: function () { self.setState({ dark: !dark, moreOpen: false }); },
+      menuOpen: !!s.menuOpen, openMenu: set({ menuOpen: true, moreOpen: false }), closeMenu: set({ menuOpen: false }),
+      menuWho: NAMES[me] + ' · The Carter Family',
+      hasRecent: tab === 'ask' && s.turns.length > 0,
+      recent: s.turns.slice().reverse().slice(0, 5).map(function (x) { return { text: x.q }; }),
+      menuFoot: '',
+      tabs: tabList, showTabs: showTabs,
+      tabBarStyle: 'margin: 2px 16px 20px; padding: 5px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(' + tabList.length + ', minmax(0, 1fr)); gap: 4px; flex-shrink: 0',
+      showComposer: isLeaveHome || isAskHome || isAskThread,
+      showPlus: tab === 'leave', showMic: tab === 'leave' || canVoiceAsk,
+      composerValue: composerValue,
+      composerLabel: tab === 'leave' ? 'Your breadcrumb' : 'Your question',
+      composerPlaceholder: tab === 'leave' ? 'Type, or tap to talk' : (s.r === 'thread' ? 'Ask a follow-up' : 'Ask your family anything'),
+      composerInputStyle: 'flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; font-size: 17px; color: var(--fg); padding: 0 ' + (tab === 'leave' ? '6px' : '4px 0 14px'),
+      onComposer: function (e) { if (tab === 'leave') self.setState({ crumbText: e.target.value, fmtNote: false }); else self.setState({ q: e.target.value }); },
+      onComposerKey: function (e) { if (e.key === 'Enter' && hasText) primaryAction(); },
+      dictate: tab === 'leave'
+        ? function () { self.setState({ crumbText: (s.crumbText ? s.crumbText + ' ' : '') + 'When the shop closed, I felt like I had to figure everything out in a week.', fmtNote: false }); }
+        : function () { self.setState({ q: askVoiceQ }); },
+      primaryAction: primaryAction, primaryIsVoice: primaryIsVoice, primaryIsSend: !primaryIsVoice,
+      primaryLabel: primaryIsVoice ? (tab === 'leave' ? 'Record your voice' : 'Ask out loud') : (tab === 'leave' ? 'Save breadcrumb' : 'Ask'),
+      primaryStyle: 'width: 46px; height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ' + (primaryIsVoice || hasText ? 'background: #C4714A; color: #0D0D0D' : 'background: var(--chip2); color: var(--muted)'),
+      composerFoot: isAskThread || isLeaveHome,
+      composerFootText: tab === 'leave' ? 'Private until you link family. Then it passes down your line.' : 'Answers come only from your family’s own words.',
+      attachOpen: !!s.attachOpen, openAttach: set({ attachOpen: true }), closeAttach: set({ attachOpen: false }),
+      pickPhoto: set({ attachOpen: false, fmt: 'photo', fmtNote: true }), pickVideo: set({ attachOpen: false, fmt: 'video', fmtNote: true }),
+      fmtLabel: s.fmt === 'video' ? 'Video' : 'Photo',
+      voiceOn: (tab === 'leave' && s.g === 'recording') || (tab === 'ask' && !!s.askVoice),
+      voiceAria: isLeaveVoice ? 'Recording a breadcrumb' : 'Asking out loud',
+      voiceTimer: isLeaveVoice ? mmss(s.rec) : (s.paused ? 'Muted' : 'Listening'),
+      voiceDotStyle: 'width: 8px; height: 8px; border-radius: 99px; display: block; background: ' + (s.paused ? 'var(--muted)' : '#C4714A'),
+      orbStyle: 'width: 210px; height: 210px; border-radius: 999px; flex-shrink: 0; background: radial-gradient(circle at 34% 28%, #FBF7F2 0%, #F0CDB8 24%, #D98C64 52%, #C4714A 70%, #7E4329 100%); box-shadow: 0 0 90px rgba(196,113,74,' + (s.paused ? '0.12' : '0.38') + '); opacity: ' + (s.paused ? '0.55' : '1') + '; transform: scale(' + amp.toFixed(3) + '); transition: transform 250ms ease, opacity 250ms, box-shadow 250ms',
+      voiceTitle: s.paused ? 'Paused' : (isLeaveVoice ? 'Take your time, ' + NAMES[me] : 'Ask out loud, ' + NAMES[me]),
+      voiceHasSub: true,
+      voiceSub: isLeaveVoice ? (s.chosenPrompt ? s.chosenPrompt : 'Talk the way you would to your family. You’ll review it before it’s saved.') : 'Tap Done when you’ve finished. The answer comes in writing, with the recording.',
+      voiceLive: isLeaveVoice ? (lastLine ? lastLine.text : '') : avShown,
+      voicePlus: isLeaveVoice,
+      voicePill: isLeaveVoice ? (s.paused ? 'Paused' : 'Recording') : 'Asking your family',
+      paused: !!s.paused, notPaused: !s.paused, pauseLabel: s.paused ? 'Resume' : (isLeaveVoice ? 'Pause recording' : 'Mute'),
+      togglePause: function () { self.setState({ paused: !s.paused }); },
+      voiceEnd: isLeaveVoice
+        ? function () { self.setState({ recording: false, paused: false, g: 'review', pos: 0, playing: false }); }
+        : function () { self.setState({ askVoice: false, paused: false }); if (avShown) ask(avShown); },
+      voiceEndLabel: isLeaveVoice ? 'Done, review my breadcrumb' : 'Done, send my question',
+      familyGroups: FAMILY[me].map(function (g) { return { title: g.title, rows: g.rows.map(function (r) { return { name: r[0], rel: r[1], meta: r[1] === 'You' ? r[2] + ' · Profile and settings' : r[2], initial: r[0].charAt(0), isMe: r[1] === 'You', notMe: r[1] !== 'You' }; }) }; }),
+      canInvite: me !== 'grandson', inviteNote: !!s.inviteNote, inviteTap: set({ inviteNote: true }),
+      isMeGd: me === 'gd', isMeSon: me === 'son', isMeGrandson: me === 'grandson',
+      toGd: setMe('gd'), toSon: setMe('son'), toGrandson: setMe('grandson'),
+      meGdStyle: meStyle(me === 'gd'), meSonStyle: meStyle(me === 'son'), meGrandsonStyle: meStyle(me === 'grandson'),
+      // ---- Menu / three dots / Settings overrides ----
+      isGiver: tab === 'leave' && !inSettings, isReceiver: tab === 'ask' && !inSettings, isFamily: tab === 'family' && !inSettings, isSettings: inSettings,
+      showTabs: effTabs, topIsMenu: effTabs, topIsBack: !effTabs,
+      topBack: inSettings ? set({ settings: false }) : topBack,
+      topBackLabel: inSettings ? 'Close settings' : (tab === 'ask' && s.r === 'thread' ? 'Back to Ask' : 'Back'),
+      showComposer: !inSettings && (isLeaveHome || isAskHome || isAskThread),
+      showNew: showNewEff, showMoreBtn: items.length > 0, showRightGroup: showNewEff || items.length > 0,
+      moreAria: 'Options for this screen',
+      moreItems: items.map(function (m) { return { label: m.label, act: m.act, style: 'min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 15px; text-align: left; color: ' + (m.danger ? danger : 'var(--fg)') }; }),
+      hasToast: !!s.toast, toast: s.toast || '', clearToast: set({ toast: '', toastT: 0 }),
+      tabs: tabList.map(function (x) { return Object.assign({}, x, { goClose: function () { self.setState({ tab: x.isAsk ? 'ask' : x.isLeave ? 'leave' : 'family', menuOpen: false, settings: false }); },
+        menuStyle: 'min-height: 44px; padding: 0 8px; border-radius: 10px; font-size: 16px; text-align: left; ' + (x.current === 'page' && !inSettings ? 'background: var(--chip2)' : '') }); }),
+      historyTitle: histKind === 'ask' ? 'Conversations' : 'Your breadcrumbs',
+      history: history, historyEmpty: history.length === 0,
+      historyEmptyText: histKind === 'ask' ? 'Your conversations will appear here.' : 'Your breadcrumbs will appear here.',
+      meInitial: NAMES[me].charAt(0), meName: NAMES[me], settingsAria: 'Settings for ' + NAMES[me],
+      openSettings: set({ settings: true, menuOpen: false, moreOpen: false }),
+      profileLine: { gd: 'Granddad to Eli and Maya · born 1951 · Savannah, Georgia', son: 'Dad to Eli and Maya · born 1982 · Atlanta, Georgia', grandson: 'Born 2014 · Atlanta, Georgia' }[me],
+      profileTap: say('Edit your profile with the same form you used to join.'),
+      themeOpts: [['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']].map(function (o) {
+        var on = (s.themePref || 'system') === o[0];
+        return { label: o[1], on: on ? 'true' : 'false', pick: function () { self.setState({ themePref: o[0], dark: o[0] !== 'light' }); },
+          style: 'min-height: 40px; border-radius: 999px; text-align: center; font-size: 14px; font-weight: 500; ' + (on ? 'background: var(--chip2); color: var(--fg)' : 'color: var(--muted)') };
+      }),
+      settingsSections: sections,
+      settingsFoot: '',
+      // ---- Risk fixes overrides ----
+      settingsMain: inSettings && s.settingsView !== 'delete', settingsDelete: inSettings && s.settingsView === 'delete',
+      topBack: inSettings ? (s.settingsView === 'delete' ? set({ settingsView: 'main', delStep: 1 }) : set({ settings: false })) : topBack,
+      topBackLabel: inSettings ? (s.settingsView === 'delete' ? 'Back to settings' : 'Close settings') : (tab === 'ask' && s.r === 'thread' ? 'Back to Ask' : 'Back'),
+      openSettings: set({ settings: true, settingsView: 'main', menuOpen: false, moreOpen: false }),
+      delStep1: s.delStep === 1, delStep2: s.delStep === 2, delStep3: s.delStep === 3,
+      entryCountLabel: entryN + ' breadcrumbs',
+      delOpts: delOptDefs.map(function (o) {
+        var on = s.delChoice === o[0];
+        return { title: o[1], sub: o[2], on: on ? 'true' : 'false', pick: set({ delChoice: o[0] }),
+          style: 'display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; text-align: left; background: var(--chip); border: ' + (on ? '1.5px solid var(--fg)' : '1px solid var(--line)') };
+      }),
+      noSteward: !stewardName, chooseSteward: function () { self.setState({ stewardSet: true, toast: 'Dana will look after your breadcrumbs. She can protect and export them, never change them.', toastT: 0 }); },
+      delContinue: set({ delStep: 2 }), delCancel: set({ settingsView: 'main', delStep: 1 }),
+      delSummary: s.delChoice === 'keep'
+        ? 'On December 26, 2026, your account closes. Your ' + entryN + ' breadcrumbs stay with your family, unchanged, and they can keep asking about them. Until then you can cancel.'
+        : 'On December 26, 2026, your account closes and your ' + entryN + ' breadcrumbs are permanently deleted. Until then nothing changes, and you can cancel.',
+      delConfirm: set({ delStep: 3, delScheduled: true }),
+      delDoneLine: 'Your account closes on December 26, 2026. ' + (s.delChoice === 'keep' ? 'Your breadcrumbs stay with your family.' : 'Your breadcrumbs will be permanently deleted with it.') + ' Sign in any time before then to cancel.',
+      delUndo: function () { self.setState({ delScheduled: false, delStep: 1, settingsView: 'main', toast: 'Deletion cancelled. Nothing changed.', toastT: 0 }); },
+      delDone: set({ settingsView: 'main', delStep: 1 }),
+      settingsSections: sections.map(function (sec) {
+        if (sec.title !== 'Account' || !adult) return sec;
+        return { title: sec.title, rows: sec.rows.map(function (r) {
+          if (r.label !== 'Delete account') return r;
+          return s.delScheduled
+            ? row('Deletion scheduled for Dec 26', 'Tap to cancel. Nothing changes until then.', '', function () { self.setState({ delScheduled: false, toast: 'Deletion cancelled. Nothing changed.', toastT: 0 }); }, true)
+            : row('Delete account', 'Choose what happens to your breadcrumbs first. You’ll confirm twice.', '', set({ settingsView: 'delete', delStep: 1, delChoice: 'keep' }), true);
+        }) };
+      }).map(function (sec) {
+        if (sec.title !== 'Your breadcrumbs') return sec;
+        return { title: sec.title, rows: sec.rows.map(function (r) { return r.label === 'Who looks after your breadcrumbs' ? Object.assign({}, r, { value: stewardName || 'Not set', hasValue: true }) : r; }) };
+      }),
+      unlockOpts: [['face', 'Face ID'], ['code', 'Security code']].map(function (o) {
+        var on = (s.unlock || 'face') === o[0];
+        return { label: o[1], on: on ? 'true' : 'false', pick: function () { self.setState({ unlock: o[0], toast: o[0] === 'face' ? 'Breadcrumbs will open with Face ID. Your security code still works.' : 'Breadcrumbs will ask for your security code each time.', toastT: 0 }); },
+          style: 'min-height: 40px; border-radius: 999px; text-align: center; font-size: 14px; font-weight: 500; ' + (on ? 'background: var(--chip2); color: var(--fg)' : 'color: var(--muted)') };
+      }),
+      unlockNote: (s.unlock || 'face') === 'face' ? 'Your security code always works too, for example if Face ID can’t see you.' : 'You’ll type your 6-digit code each time you open the app.',
+      settingsFoot: 'On a new phone: a text code, then your security code. Lost your number? Sign in with your email and your security code. Everything you’ve left is saved.',
+      // ---- Moderate (v2) overrides ----
+      showMic: tab === 'ask' && canVoiceAsk,
+      hasRespondsTo: !!s.respondsTo, respondsLine: s.respondsTo ? 'Responding to ' + s.respondsTo.label : '',
+      invRelOpts: [['dad', 'Dad'], ['mom', 'Mom'], ['grandparent', 'Grandparent'], ['partner', 'Wife, husband or partner'], ['son', 'Son'], ['daughter', 'Daughter'], ['other', 'Someone else']].map(function (r) {
+        var on = s.invRel === r[0];
+        return { label: r[1], on: on ? 'true' : 'false', pick: set({ invRel: r[0], invMinor: false, invErr: '' }),
+          style: 'min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; ' + (on ? 'background: var(--fg); color: var(--bg)' : 'background: var(--chip2); color: var(--fg2)') };
+      }),
+      invName: s.invName, onInvName: function (e) { self.setState({ invName: e.target.value, invErr: '' }); },
+      invPhone: s.invPhone, onInvPhone: function (e) { self.setState({ invPhone: e.target.value, invErr: '' }); },
+      invShowMinor: s.invRel === 'son' || s.invRel === 'daughter', invMinorOn: s.invMinor ? 'true' : 'false', toggleInvMinor: set({ invMinor: !s.invMinor }),
+      invMinorBox: 'width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; display: block; ' + (s.invMinor ? 'background: var(--fg)' : 'border: 1.5px solid var(--muted)'),
+      invNeedsPhone: !((s.invRel === 'son' || s.invRel === 'daughter') && s.invMinor),
+      invErr: s.invErr || '',
+      invBtn: ((s.invRel === 'son' || s.invRel === 'daughter') && s.invMinor) ? 'Add ' + ((s.invName || '').trim() || 'them') : 'Invite',
+      invSend: function () {
+        var n = (s.invName || '').trim(), minor = (s.invRel === 'son' || s.invRel === 'daughter') && s.invMinor, d = (s.invPhone || '').replace(/[^0-9]/g, '');
+        if (!n) { self.setState({ invErr: 'Add their first name.' }); return; }
+        if (!minor && d.length < 10) { self.setState({ invErr: 'Add their 10-digit mobile number.' }); return; }
+        self.setState({ invited: (s.invited || []).concat([{ line: minor ? n + ' added. Set up their phone with your consent when you’re ready.' : 'Invite sent to ' + n + ' by text, (•••) •••-' + d.slice(-4) + '.' }]), invName: '', invPhone: '', invMinor: false, invErr: '' });
+      },
+      invited: s.invited || [], copyFamCode: set({ famCopied: true }), famCodeLabel: s.famCopied ? 'Copied' : 'Copy'
+    };
+
+    // ---- Your values: the one opening question becomes a list; each value is asked about in four steps ----
+    var RUNGS = [['principle', 'Meaning'], ['story', 'Story'], ['source', 'Source'], ['hand_off', 'For them']];
+    var RUNG_Q = {
+      principle: function (v) { return 'You said “' + v.replace(/[.!]+$/, '') + '.” What does that mean to you?'; },
+      story: function (v) { return 'When did you live “' + v + '”?'; },
+      source: function (v) { return 'Where did you learn “' + v + '”: a person, a scripture, a book?'; },
+      hand_off: function (v) { return 'What do you want them to do when “' + v + '” comes up for them?'; }
+    };
+    var VALUES = {
+      gd: [
+        { id: 'faith', title: 'Keep the habits, even when faith is quiet', has: { principle: 1, story: 1 } },
+        { id: 'trusted', title: 'Call one person you trust', has: { principle: 1, story: 1, hand_off: 1 } },
+        { id: 'start', title: 'You can always start over', has: { story: 1 } },
+        { id: 'home', title: 'Never forget where you came from', has: {} }
+      ],
+      son: [
+        { id: 'show', title: 'Show up, even when you’re tired', has: { principle: 1 } },
+        { id: 'sunday', title: 'Call your parents every Sunday', has: {} },
+        { id: 'first', title: 'Family before everything', has: { principle: 1, story: 1 } }
+      ]
+    };
+    var myValues = (VALUES[myCorpus] || []).concat(s.extraValues || []).map(function (v) {
+      var done = function (k) { return !!(v.has && v.has[k]) || !!(s.ladderDone && s.ladderDone[v.id + ':' + k]); };
+      var nextR = RUNGS.filter(function (r) { return !done(r[0]); })[0];
+      return { id: v.id, title: v.title, done: done, nextRung: nextR ? nextR[0] : null, nextQ: nextR ? RUNG_Q[nextR[0]](v.title) : '' };
+    });
+    var pickLadder = function (v) { return function () { self.setState({ tab: 'leave', g: 'capture', chosenPrompt: v.nextQ, ladderPick: { vid: v.id, rung: v.nextRung, title: v.title }, moreOpen: false }); }; };
+    var ladderNext = myValues.filter(function (v) { return v.nextRung; })[0];
+    var MILESTONE = { gd: { tag: 'Milestone · Eli turns 13 on December 12', text: 'Eli turns 13 on December 12. What do you want him to know about becoming a young man?' } }[myCorpus];
+    if (MILESTONE && s.ladderDone && s.ladderDone['_milestone:x']) MILESTONE = null;
+    var leaveRows = (giverSug ? [{ tag: sugTag, text: giverSug.q, pick: function () { self.setState({ chosenPrompt: giverSug.q, ladderPick: null }); } }] : [])
+      .concat(MILESTONE ? [{ tag: MILESTONE.tag, text: MILESTONE.text, pick: function () { self.setState({ chosenPrompt: MILESTONE.text, ladderPick: { vid: '_milestone', rung: 'x', title: 'Eli’s 13th birthday' } }); } }] : [])
+      .concat(ladderNext ? [{ tag: 'From your values', text: ladderNext.nextQ, pick: pickLadder(ladderNext) }] : []);
+    var IMPORT_PROPOSALS = [
+      { key: 'p1', title: 'Keep the habits', type: 'Principle', cat: 'Faith & Values', on: true, note: '' },
+      { key: 'p2', title: 'The Sunday I almost didn’t go', type: 'Life Example', cat: 'Faith & Values', on: true, note: '' },
+      { key: 'p3', title: 'Proverbs 3:5–6 and what it means to me', type: 'Scripture + Commentary', cat: 'Faith & Values', on: true, note: 'The verse is kept apart from your words, so the agent says “Dad pointed to Proverbs 3:5–6.”' },
+      { key: 'p4', title: 'The year the shop closed', type: 'Life Example', cat: 'Work & Money', on: true, merge: true, note: 'Same story as your breadcrumb “When the shop closed.” It will be merged into it, not added twice.' },
+      { key: 'p5', title: 'How you do anything is how you do everything', type: 'Principle', cat: 'Mindset', on: false, note: 'Only a title so far. Left out, and added to your values to answer later.' }
+    ];
+    var impOn = function (p) { return (s.importSel && p.key in s.importSel) ? s.importSel[p.key] : p.on; };
+    var impCount = IMPORT_PROPOSALS.filter(function (p) { return impOn(p) && !p.merge; }).length;
+    var impMerges = IMPORT_PROPOSALS.filter(function (p) { return impOn(p) && p.merge; }).length;
+    Object.assign(V, {
+      promptRows: leaveRows.map(function (r) { return { tag: r.tag, hasTag: !!r.tag, text: r.text, pick: r.pick }; }),
+      gValues: tab === 'leave' && !inSettings && s.g === 'values', gImport: tab === 'leave' && !inSettings && s.g === 'import',
+      valueRows: myValues.map(function (v) {
+        return { title: v.title, hasNext: !!v.nextRung, complete: !v.nextRung, next: v.nextQ, answer: pickLadder(v),
+          rungAria: RUNGS.map(function (r) { return r[1] + (v.done(r[0]) ? ' answered' : ' not yet'); }).join(', '),
+          rungs: RUNGS.map(function (r) { var d = v.done(r[0]); return { label: (d ? '✓ ' : '') + r[1], style: 'min-height: 28px; padding: 0 10px; border-radius: 6px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; ' + (d ? 'background: var(--chip2); color: var(--fg)' : 'border: 1px dashed var(--line); color: var(--muted)') }; }) };
+      }),
+      newValue: s.newValue || '', onNewValue: function (e) { self.setState({ newValue: e.target.value }); },
+      addValue: function () { var t = (s.newValue || '').trim(); if (!t) return; self.setState({ extraValues: (s.extraValues || []).concat([{ id: 'x' + Date.now(), title: t, has: {} }]), newValue: '', toast: 'Added. We’ll ask you about it one question at a time.', toastT: 0 }); },
+      openImport: set({ g: 'import', importStage: 'paste', importErr: '' }),
+      importTitle: s.importStage === 'review' ? 'We found ' + IMPORT_PROPOSALS.length + ' breadcrumbs' : 'Import what you’ve written',
+      importSub: s.importStage === 'review' ? 'Check the ones to add. Nothing is saved until you confirm, and your words stay exactly as you wrote them.' : 'Paste a letter, notes or a document. We’ll split it into breadcrumbs, each with a title, a category and a type.',
+      importPaste: s.importStage !== 'review', importReview: s.importStage === 'review',
+      importText: s.importText || '', onImportText: function (e) { self.setState({ importText: e.target.value, importErr: '' }); },
+      importPickFile: set({ importText: 'Life lessons for my grandchildren.docx (4 pages)', importErr: '' }),
+      importErr: s.importErr || '',
+      importFind: function () { if (!(s.importText || '').trim()) { self.setState({ importErr: 'Paste something you’ve written, or choose a file.' }); return; } self.setState({ importStage: 'review', importSel: {} }); },
+      importRows: IMPORT_PROPOSALS.map(function (p) { var on = impOn(p);
+        return { title: p.title, meta: p.type + ' · ' + p.cat, note: p.note, hasNote: !!p.note, on: on ? 'true' : 'false', isOn: on,
+          toggle: function () { var sel = Object.assign({}, s.importSel || {}); sel[p.key] = !on; self.setState({ importSel: sel }); },
+          box: 'width: 22px; height: 22px; margin-top: 1px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: var(--fg); color: var(--bg)' : 'border: 1.5px solid var(--muted)') }; }),
+      importConfirmLabel: 'Add ' + impCount + ' breadcrumb' + (impCount === 1 ? '' : 's') + (impMerges ? ' · merge ' + impMerges : ''),
+      importConfirm: function () {
+        if (!impCount && !impMerges) { self.setState({ toast: 'Nothing selected yet.', toastT: 0 }); return; }
+        var ld = Object.assign({}, s.ladderDone || {}); if (myCorpus === 'gd') { ld['faith:source'] = true; ld['faith:hand_off'] = true; }
+        var extra = impOn(IMPORT_PROPOSALS[4]) ? [] : [{ id: 'howyoudo', title: 'How you do anything is how you do everything', has: {} }];
+        self.setState({ g: 'values', importStage: 'paste', importText: '', importSel: {}, ladderDone: ld, extraValues: (s.extraValues || []).concat(extra), myCount: (s.myCount || 0) + impCount,
+          toast: 'Added ' + impCount + ' breadcrumb' + (impCount === 1 ? '' : 's') + (impMerges ? ' and merged ' + impMerges : '') + '. Your family can ask about them in a minute.', toastT: 0 });
+      },
+      importRestart: set({ importStage: 'paste', importSel: {} }),
+      topBack: tab === 'leave' && s.g === 'import' ? set({ g: 'values', importStage: 'paste' }) : V.topBack,
+      topBackLabel: tab === 'leave' && (s.g === 'values' || s.g === 'import') ? 'Back' : V.topBackLabel
+    });
+    // ---- Home: one question + one composer (ChatGPT-style). No bottom tab bar; Ask/Leave toggle on top, Family in the menu. ----
+    var heroOn = !inSettings && (isLeaveHome || isAskHome), heroAsk = heroOn && tab === 'ask';
+    var goFamily = function () { self.setState({ tab: 'family', moreOpen: false, menuOpen: false }); };
+    var sug = heroAsk ? (V.suggestionRows || [])[0] : (V.promptRows || [])[0];
+    var both = TABS[me].indexOf('ask') >= 0 && TABS[me].indexOf('leave') >= 0;
+    Object.assign(V, {
+      heroOn: heroOn, rHome: V.rHome && !heroOn, gCapture: V.gCapture && !heroOn,
+      showComposer: !inSettings && isAskThread, composerFoot: isAskThread, showTabBar: false,
+      heroTitle: heroAsk ? 'What would you like to know?' : 'Leave a breadcrumb',
+      heroPlaceholder: heroAsk ? 'Ask your family anything' : 'Type it, or tap ● to record',
+      heroHasSug: !!sug && !V.hasChosenPrompt, heroSug: sug ? sug.text : '', heroSugPick: sug ? sug.pick : noop,
+      heroTray: (heroAsk
+        ? (V.dykShow ? [{ label: 'Did you know', isDyk: true, act: V.dykOpen }] : [])
+        : [{ label: 'Your values', isHist: true, act: set({ g: 'values', moreOpen: false }) }]
+      ).concat(TABS[me].indexOf('family') >= 0 ? [{ label: 'Family', isFamily: true, act: goFamily }] : []),
+      segShow: heroOn && both,
+      segOpts: ['ask', 'leave'].map(function (k) {
+        var on = tab === k;
+        return { label: k === 'ask' ? 'Ask' : 'Leave', on: on ? 'true' : 'false', go: function () { self.setState({ tab: k, moreOpen: false }); },
+          style: 'min-width: 84px; padding: 0 16px; border-radius: 7px; text-align: center; font-size: 15px; font-weight: 500; ' + (on ? 'background: var(--chip2); color: var(--fg)' : 'color: var(--muted)') };
+      })
+    });
+    return V;
+  }
+}
+</script>
+</body>
+</html>

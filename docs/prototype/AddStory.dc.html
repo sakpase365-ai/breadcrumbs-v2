@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New story</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{font-style:normal !important;box-sizing:border-box}
+input,textarea,button{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+a:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #C4714A;outline-offset:2px}
+</style>
+</helmet>
+<div style="{{ root }}">
+
+<div aria-hidden="true" style="padding: 48px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="margin: 0; font-size: 52px; line-height: 0.95; font-weight: 700; letter-spacing: -0.045em">Library</div>
+<div style="width: 52px; height: 52px; border-radius: 999px; background: #C4714A"></div>
+</div>
+<div style="{{ ghostSearch }}">Search stories</div>
+<div style="{{ ghostHead }}">Recent stories</div>
+</div>
+<div aria-hidden="true" style="{{ scrim }}"></div>
+
+<section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="{{ sheet }}">
+<div aria-hidden="true" style="{{ grabber }}"></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 0 16px 0 24px">
+<a href="Library.dc.html" style="justify-self: start; min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 500">Cancel</a>
+<h2 id="sheet-title" style="margin: 0; justify-self: center; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">New Story</h2>
+<a href="Library.dc.html" style="justify-self: end; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #C4714A; color: #0D0D0D; display: flex; align-items: center; font-size: 15px; font-weight: 700">Save</a>
+</div>
+
+<div style="padding: 32px 24px 0; display: flex; flex-direction: column; gap: 0">
+<label for="story-title" style="{{ eyebrow }}">Title</label>
+<input id="story-title" value="{{ title }}" onChange="{{ onTitle }}" style="{{ titleInput }}">
+<label for="story-body" style="{{ eyebrowGap }}">Story</label>
+<textarea id="story-body" rows="4" onChange="{{ onBody }}" value="{{ body }}" style="{{ bodyInput }}"></textarea>
+</div>
+
+<div style="padding: 20px 24px 0">
+<a href="#" style="{{ photoLink }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"></rect><circle cx="9.5" cy="10" r="1.5"></circle><path d="M20 16l-5-5-8 8"></path></svg>
+<span>Add a photo</span>
+</a>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { title: 'Sunday dinner', body: 'We always pulled up an extra chair.' }; }
+  renderVals() {
+    var self = this;
+    var dark = (this.props.mode ?? 'dark') === 'dark';
+    var bg = dark ? '#0D0D0D' : '#F7F5F2', fg = dark ? '#F7F5F2' : '#0D0D0D';
+    var muted = dark ? '#A29E98' : '#625F5A';
+    var line = dark ? 'rgba(247,245,242,0.14)' : 'rgba(13,13,13,0.12)';
+    var sheetBg = dark ? '#171717' : '#FFFFFF';
+    var eyebrow = 'font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: ' + muted;
+    return {
+      root: 'position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Inter, system-ui, sans-serif; background: ' + bg + '; color: ' + fg,
+      ghostSearch: 'height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid ' + line + '; display: flex; align-items: center; font-size: 16px; color: ' + muted,
+      ghostHead: 'padding-bottom: 12px; border-bottom: 2px solid ' + fg + '; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase',
+      scrim: 'position: absolute; inset: 0; background: ' + (dark ? 'rgba(13,13,13,0.62)' : 'rgba(13,13,13,0.32)'),
+      sheet: 'position: absolute; left: 0; right: 0; bottom: 0; top: 268px; background: ' + sheetBg + '; color: ' + fg + '; border-radius: 28px 28px 0 0; border-top: 1px solid ' + line + '; display: flex; flex-direction: column',
+      grabber: 'width: 40px; height: 4px; border-radius: 2px; margin: 10px auto 14px; background: ' + line,
+      eyebrow: eyebrow,
+      eyebrowGap: eyebrow + '; margin-top: 28px',
+      titleInput: 'border: 0; border-bottom: 1px solid ' + line + '; background: transparent; padding: 8px 0 14px; font-size: 26px; font-weight: 700; letter-spacing: -0.025em; color: ' + fg,
+      bodyInput: 'border: 0; border-bottom: 1px solid ' + line + '; background: transparent; padding: 8px 0 14px; resize: none; font-size: 18px; line-height: 1.5; color: ' + fg,
+      photoLink: 'display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: ' + muted,
+      title: this.state.title, body: this.state.body,
+      onTitle: function (e) { self.setState({ title: e.target.value }); },
+      onBody: function (e) { self.setState({ body: e.target.value }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

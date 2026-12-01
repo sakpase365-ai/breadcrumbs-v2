@@ -1,0 +1,6 @@
+---
+description: Breadcrumbs build spec — always read AGENTS.md first
+alwaysApply: true
+---
+
+`AGENTS.md` at the repo root is the single source of truth for this build (current spec: December 1, 2026). Read it in full before writing code, follow §00 Working agreement, and build only from it. Visual references are in `docs/prototype/`; never import them into app code. Ignore `docs/archive/`.
